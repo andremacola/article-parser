@@ -124,3 +124,15 @@ test('parseFromHtml - keeps the meta description when there is no article', asyn
   assertEquals(result?.description, 'Few words about this article')
   assertEquals(result?.ttr, 0)
 })
+
+test('parseFromHtml - a description built from the text skips image captions', async () => {
+  const text = 'O economista foi anunciado para assumir a presidência da empresa portuária na próxima gestão. '.repeat(
+    5
+  )
+  const html = `<html><head><title>Notícia</title><meta name="description" content="Resumo curto"></head>
+<body><article><h1>Notícia</h1><figure><img src="https://site.com.br/foto.jpg" alt="(Foto: Divulgação)">
+<figcaption>(Foto: Divulgação)</figcaption></figure><p>${text}</p></article></body></html>`
+  const result = await parseFromHtml(html, 'https://site.com.br/noticia')
+  assertEquals(result?.content?.includes('(Foto: Divulgação)'), true)
+  assertEquals(result?.description?.startsWith('O economista foi anunciado'), true)
+})

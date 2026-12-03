@@ -143,7 +143,8 @@ export default async (
 
   const description = summarize({
     desc: readabilityExtracted?.excerpt || metaDesc,
-    text: textContent,
+    // Image captions ("(Foto: Divulgação)") are not part of the article summary.
+    text: textContent && stripTags(content.replace(/<figcaption[\s\S]*?<\/figcaption>/gi, '')),
     threshold: descriptionLengthThreshold,
     maxlen: descriptionTruncateLen
   })
