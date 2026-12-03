@@ -355,6 +355,7 @@ Supported formats include ISO 8601, RFC 2822, `13/07/2025`, `13.07.2025`,
 | `locale` | `string` | from `<html lang>`, then `og:locale`, then `"en"` | Language of the dates: `"pt-BR"` or `"en"`. Decides how to read ambiguous dates (`07/08/2025` is 7 August in `pt-BR`, July 8 in `en`) and the default timezone |
 | `timezone` | `string` | locale timezone (`pt-BR`: `"-03:00"`, `en`: `"Z"`) | UTC offset for dates without one |
 | `selectors` | `string[]` | `[]` | Site-specific CSS selectors, checked before the structured elements and the URL. Each element is read from its attributes (`datetime`, `content`, `title`, `data-*`), then from its visible text |
+| `fmtIso` | `boolean` | `true` | Convert `published` to UTC ISO (`"2026-12-02T08:08:21.000Z"`). With `false`, the date stays as the page writes it (`"2026-12-02T08:08:21+00:00"`); a date found in the page text gets the timezone offset (`"2025-07-13T10:30:00-03:00"`) |
 
 Month names from all locales are always accepted, because many pages declare
 the wrong language.

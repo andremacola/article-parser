@@ -26,7 +26,8 @@ import { defaultAllowedAttributes, defaultAllowedIframeDomains, defaultAllowedTa
 
 import type { ArticleData, ParserOptions, PublishedSource } from '../types.ts'
 
-const fmtIso = (input: string): string => {
+const fmtIso = (input: string, enabled = true): string => {
+  if (!enabled) return input
   try {
     return new Date(input).toISOString()
   } catch {
@@ -94,6 +95,7 @@ export default async (
     allowedAttributes = defaultAllowedAttributes,
     allowedIframeDomains = defaultAllowedIframeDomains
   } = parserOptions
+  const toIso = parserOptions.date?.fmtIso !== false
 
   const links = unique(
     [url, shortlink, amphtml, canonical, inputUrl].filter(isValidUrl).map(purifyUrl as (s: string) => string)
@@ -159,11 +161,11 @@ export default async (
     source: readabilityExtracted?.siteName || getDomain(bestUrl),
     ...(isUsableDate(readabilityExtracted?.publishedTime)
       ? {
-          published: fmtIso(readabilityExtracted?.publishedTime || ''),
+          published: fmtIso(readabilityExtracted?.publishedTime || '', toIso),
           publishedSource: 'readability' as const
         }
       : {
-          published: fmtIso(published),
+          published: fmtIso(published, toIso),
           publishedSource: publishedSource as PublishedSource | ''
         }),
     ttr: getTTR(textContent, imgcount, wordsPerMinute),

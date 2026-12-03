@@ -42,6 +42,11 @@ export type DateOptions = {
    * data-*), then from its visible text ("Publicado em 13/07/2025").
    */
   selectors?: string[]
+  /**
+   * Convert `published` to UTC ISO ("2025-07-13T13:00:00.000Z").
+   * Set `false` to keep the date as the page writes it. Default: true.
+   */
+  fmtIso?: boolean
 }
 
 /**

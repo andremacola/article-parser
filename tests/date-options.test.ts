@@ -73,6 +73,16 @@ describe('parseFromHtml - date options', () => {
     expect(result?.published).toBe('2025-07-13T15:30:00.000Z')
   })
 
+  test('date.fmtIso false keeps the date as the page writes it', async () => {
+    const meta = page('<meta property="article:published_time" content="2026-12-02T08:08:21+00:00">')
+    const found = page('', `<div class="date">13/07/2025 10:30</div>`)
+    expect((await extractFromHtml(meta, url))?.published).toBe('2026-12-02T08:08:21.000Z')
+    expect((await extractFromHtml(meta, url, { date: { fmtIso: false } }))?.published).toBe('2026-12-02T08:08:21+00:00')
+    expect((await extractFromHtml(found, url, { date: { fmtIso: false } }))?.published).toBe(
+      '2025-07-13T10:30:00-03:00'
+    )
+  })
+
   test('date.selectors adds custom selectors', async () => {
     const html = page('', `<div class="quando">13/07/2025 10:30</div>`)
     const without = await extractFromHtml(html, url)
