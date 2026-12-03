@@ -73,7 +73,7 @@ describe("parseFromHtml - date options", () => {
     const html = page("", `<div class="quando">13/07/2025 10:30</div>`);
     const without = await extractFromHtml(html, url);
     const withSelector = await extractFromHtml(html, url, {
-      date: { selectors: { secondary: [".quando"] } },
+      date: { selectors: [".quando"] },
     });
     expect(without?.published).toBe("");
     expect(withSelector?.published).toBe("2025-07-13T13:30:00.000Z");
@@ -90,7 +90,7 @@ describe("parseFromHtml - date options", () => {
   test("date options win over legacy metaData", async () => {
     const html = page("", `<div class="quando">07/08/2025</div>`, "en");
     const result = await extractFromHtml(html, url, {
-      date: { selectors: { secondary: [".quando"] } },
+      date: { selectors: [".quando"] },
       metaData: { dateLanguage: "pt-br" },
     });
     expect(result?.published).toBe("2025-07-08T00:00:00.000Z");
@@ -110,6 +110,65 @@ describe("parseFromHtml - date options", () => {
     );
     const result = await extractFromHtml(html, url);
     expect(result?.published).toBe("2025-07-13T03:00:00.000Z");
+  });
+});
+
+describe("parseFromHtml - publishedSource", () => {
+  const ld = (date: string): string =>
+    `<script type="application/ld+json">${
+      JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "NewsArticle",
+        headline: "Título da notícia",
+        datePublished: date,
+      })
+    }</script>`;
+  const ldNoContext = (date: string): string =>
+    `<script type="application/ld+json">${
+      JSON.stringify({ "@type": "NewsArticle", datePublished: date })
+    }</script>`;
+
+  test.each([
+    ["readability", ld("2025-07-13T10:30:00-03:00"), "", url],
+    // article:published_time is read by Readability first: use a meta tag
+    // that only extractMetaData knows.
+    [
+      "meta",
+      `<meta name="dc.date" content="2025-07-13T10:30:00Z">`,
+      "",
+      url,
+    ],
+    [
+      "readability",
+      `<meta property="article:published_time" content="2025-07-13T10:30:00Z">`,
+      "",
+      url,
+    ],
+    ["ld+json", ldNoContext("2025-07-13T10:30:00-03:00"), "", url],
+    ["structured", "", `<time datetime="2025-07-13">13/07</time>`, url],
+    ["url", "", "", "https://site.com.br/2025/07/13/noticia"],
+    ["text", "", `<div class="date">13/07/2025</div>`, url],
+    ["", "", "", url],
+  ])("%s", async (expected, head, meta, pageUrl) => {
+    const result = await extractFromHtml(page(head, meta), pageUrl);
+    expect(result?.publishedSource).toBe(expected as "");
+  });
+
+  test("selector", async () => {
+    const html = page("", `<div class="quando">13/07/2025</div>`);
+    const result = await extractFromHtml(html, url, {
+      date: { selectors: [".quando"] },
+    });
+    expect(result?.publishedSource).toBe("selector");
+  });
+
+  test("replaced unusable meta date reports the page source", async () => {
+    const html = page(
+      `<meta property="article:published_time" content="-0001-11-30T00:00:00+00:00">`,
+      `<div class="entry-date">13/07/2025</div>`,
+    );
+    const result = await extractFromHtml(html, url);
+    expect(result?.publishedSource).toBe("text");
   });
 });
 

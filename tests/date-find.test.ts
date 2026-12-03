@@ -5,9 +5,13 @@ import { DOMParser } from "linkedom";
 import {
   dateFromUrl,
   findDate,
+  findDateParts,
   resolveLocale,
 } from "../src/utils/date/index.ts";
-import type { FindDateOptions } from "../src/utils/date/index.ts";
+import type {
+  FindDateOptions,
+  FoundDateSource,
+} from "../src/utils/date/index.ts";
 
 const now = new Date("2026-01-01T00:00:00Z");
 
@@ -99,27 +103,36 @@ describe("findDate - url and text", () => {
 });
 
 describe("findDate - options", () => {
-  test("custom secondary selectors are checked first", () => {
+  test("custom selectors read visible text", () => {
     const doc = toDoc(`
       <div class="date">01/07/2025</div>
-      <div class="minha-data">13/07/2025</div>`);
-    expect(find(doc, { selectors: { secondary: [".minha-data"] } })).toBe(
+      <div class="minha-data">Publicado em 13/07/2025 às 10h30</div>`);
+    expect(find(doc, { selectors: [".minha-data"] })).toBe(
+      "2025-07-13T10:30:00-03:00",
+    );
+  });
+
+  test("custom selectors read attributes before text", () => {
+    const doc = toDoc(`<span class="pub" data-pub="2025-07-13">ontem</span>`);
+    expect(find(doc, { selectors: [".pub"] })).toBe(
       "2025-07-13T00:00:00-03:00",
     );
   });
 
-  test("custom primary selectors are checked first", () => {
+  test("custom selectors win over structured elements and the url", () => {
     const doc = toDoc(`
       <time datetime="2025-07-01">01/07</time>
-      <span data-pub="2025-07-13">13/07</span>`);
-    expect(find(doc, { selectors: { primary: ["[data-pub]"] } })).toBe(
-      "2025-07-13T00:00:00-03:00",
-    );
+      <div class="quando">13/07/2025</div>`);
+    const options = {
+      selectors: [".quando"],
+      url: "https://site.com.br/2025/07/02/noticia",
+    };
+    expect(find(doc, options)).toBe("2025-07-13T00:00:00-03:00");
   });
 
   test("invalid custom selectors are ignored", () => {
     const doc = toDoc(`<div class="date">13/07/2025</div>`);
-    expect(find(doc, { selectors: { secondary: ["[[invalid"] } })).toBe(
+    expect(find(doc, { selectors: ["[[invalid"] })).toBe(
       "2025-07-13T00:00:00-03:00",
     );
   });
@@ -128,6 +141,34 @@ describe("findDate - options", () => {
     const doc = toDoc(`<div class="date">07/08/2025</div>`, "", "en");
     expect(find(doc)).toBe("2025-07-08T00:00:00Z");
     expect(find(doc, { locale: "pt-BR" })).toBe("2025-08-07T00:00:00-03:00");
+  });
+});
+
+describe("findDateParts - source", () => {
+  const url = "https://site.com.br/2025/07/13/noticia";
+  test.each<[FoundDateSource, string, string[], string]>([
+    ["selector", `<div class="quando">13/07/2025</div>`, [".quando"], ""],
+    ["structured", `<time datetime="2025-07-13">13/07</time>`, [], url],
+    ["url", `<div class="date">14/07/2025</div>`, [], url],
+    ["text", `<div class="date">13/07/2025 10:30</div>`, [], url],
+    ["text", `<div class="date">13/07/2025</div>`, [], ""],
+    [
+      "structured",
+      `<time itemprop="dateModified" datetime="2025-07-14">14/07</time>`,
+      [],
+      "",
+    ],
+  ])("%s", (expected, body, selectors, pageUrl) => {
+    const found = findDateParts(toDoc(body), {
+      now,
+      selectors,
+      url: pageUrl,
+    });
+    expect(found?.source).toBe(expected);
+  });
+
+  test("returns null when there is no date", () => {
+    expect(findDateParts(toDoc("<p>sem data</p>"), { now })).toBeNull();
   });
 });
 

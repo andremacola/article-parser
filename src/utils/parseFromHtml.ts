@@ -28,7 +28,11 @@ import {
   defaultAllowedTags,
 } from "../config.ts";
 
-import type { ArticleData, ParserOptions } from "../types.ts";
+import type {
+  ArticleData,
+  ParserOptions,
+  PublishedSource,
+} from "../types.ts";
 
 const fmtIso = (input: string): string => {
   try {
@@ -62,10 +66,10 @@ const getDateOptions = (parserOptions: ParserOptions): FindDateOptions => {
   if (date || !metaData) return date || {};
   return {
     locale: metaData.dateLanguage,
-    selectors: {
-      primary: toList(metaData.primarySelectors),
-      secondary: toList(metaData.secondarySelectors),
-    },
+    selectors: [
+      ...toList(metaData.primarySelectors),
+      ...toList(metaData.secondarySelectors),
+    ],
   };
 };
 
@@ -92,6 +96,7 @@ export default async (
     image: metaImg,
     author,
     published,
+    publishedSource,
     favicon: metaFav,
     type,
   } = meta;
@@ -175,11 +180,15 @@ export default async (
     author: author || readabilityExtracted?.byline || "",
     favicon,
     source: readabilityExtracted?.siteName || getDomain(bestUrl),
-    published: fmtIso(
-      isUsableDate(readabilityExtracted?.publishedTime)
-        ? readabilityExtracted?.publishedTime || ""
-        : published,
-    ),
+    ...(isUsableDate(readabilityExtracted?.publishedTime)
+      ? {
+        published: fmtIso(readabilityExtracted?.publishedTime || ""),
+        publishedSource: "readability" as const,
+      }
+      : {
+        published: fmtIso(published),
+        publishedSource: publishedSource as PublishedSource | "",
+      }),
     ttr: getTTR(textContent, imgcount, wordsPerMinute),
     type,
   };

@@ -2,7 +2,11 @@
 
 import { DOMParser } from "linkedom";
 import extractLdSchema from "./extractLdSchema.ts";
-import { findDate, isUsableDate } from "./date/index.ts";
+import {
+  findDateParts,
+  formatFoundDate,
+  isUsableDate,
+} from "./date/index.ts";
 import type { FindDateOptions } from "./date/index.ts";
 
 /**
@@ -150,7 +154,15 @@ export default (
     }
   }
 
+  const publishedFromMeta = entry.published !== "";
+
   const metadata = extractLdSchema(doc as unknown as Document, entry);
+
+  metadata.publishedSource = !metadata.published
+    ? ""
+    : publishedFromMeta
+    ? "meta"
+    : "ld+json";
 
   if (!metadata.title) {
     metadata.title = doc.querySelector("head > title")?.textContent || "";
@@ -161,10 +173,14 @@ export default (
   }
 
   if (!isUsableDate(metadata.published)) {
-    metadata.published = findDate(doc as unknown as Document, {
+    const found = findDateParts(doc as unknown as Document, {
       ...dateOptions,
       url: metadata.url,
     });
+    metadata.published = found
+      ? formatFoundDate(found, dateOptions.timezone)
+      : "";
+    metadata.publishedSource = found?.source || "";
   }
 
   return metadata;

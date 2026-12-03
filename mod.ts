@@ -11,5 +11,6 @@ export type {
   DateOptions,
   Fetcher,
   ParserOptions,
+  PublishedSource,
   Transformation,
 } from "./src/main.ts";

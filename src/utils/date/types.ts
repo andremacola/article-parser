@@ -48,6 +48,15 @@ export type DateLocale = {
   updatedLabels: string[];
 };
 
+/**
+ * Where findDate found the date:
+ * - "selector": a custom selector from the options
+ * - "structured": a structured element (<time datetime>, itemprop, ...)
+ * - "url": the article URL path
+ * - "text": visible text of a date-like element (.entry-date, ...)
+ */
+export type FoundDateSource = "selector" | "structured" | "url" | "text";
+
 /** Options for reading dates. */
 export type ParseDateOptions = {
   /** Reference "now". Dates after now (plus one day) are rejected. */

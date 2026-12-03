@@ -1,5 +1,7 @@
 // types.ts
 
+import type { FoundDateSource } from "./utils/date/types.ts";
+
 /** Custom fetch function signature. */
 export type Fetcher = (url: string) => Promise<Response>;
 
@@ -25,14 +27,29 @@ export type DateOptions = {
    * Default: the locale timezone (pt-BR: "-03:00", en: "Z").
    */
   timezone?: string;
-  /** Extra CSS selectors, checked before the defaults. */
-  selectors?: {
-    /** Elements with the date in attributes (datetime, content, title). */
-    primary?: string[];
-    /** Elements with the date in their visible text. */
-    secondary?: string[];
-  };
+  /**
+   * Site-specific CSS selectors, checked before everything else.
+   * Each element is read from its attributes (datetime, content, title,
+   * data-*), then from its visible text ("Publicado em 13/07/2025").
+   */
+  selectors?: string[];
 };
+
+/**
+ * Where the publication date came from:
+ * - "readability": Readability (JSON-LD or meta tags it understands)
+ * - "meta": a meta tag (article:published_time, ...)
+ * - "ld+json": an LD+JSON block
+ * - "selector": a custom selector from `date.selectors`
+ * - "structured": a structured element (<time datetime>, itemprop, ...)
+ * - "url": the article URL path (/2025/07/13/)
+ * - "text": visible text of a date-like element (.entry-date, ...)
+ */
+export type PublishedSource =
+  | "readability"
+  | "meta"
+  | "ld+json"
+  | FoundDateSource;
 
 /**
  * Legacy date options from the old fork (v8).
@@ -91,6 +108,8 @@ export type ArticleData = {
   source?: string;
   /** Publication date string. */
   published?: string;
+  /** Where the publication date came from. "" when there is no date. */
+  publishedSource?: PublishedSource | "";
   /** Estimated time to read in seconds. */
   ttr?: number;
   /** Page type (e.g. "article"). */

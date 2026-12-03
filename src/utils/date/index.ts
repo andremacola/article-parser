@@ -6,9 +6,10 @@ export {
   defaultSecondarySelectors,
   findDate,
   findDateParts,
+  formatFoundDate,
   resolveLocale,
 } from "./find.ts";
-export type { FindDateOptions } from "./find.ts";
+export type { FindDateOptions, FoundDate } from "./find.ts";
 export { toIsoString } from "./format.ts";
 export { allLocales, en, getLocale, ptBr } from "./locales/index.ts";
 export {
@@ -22,5 +23,6 @@ export type {
   DateLocale,
   DateMatch,
   DateParts,
+  FoundDateSource,
   ParseDateOptions,
 } from "./types.ts";

@@ -1,15 +1,22 @@
 // utils -> date -> find.ts
 //
 // Find the publication date in an HTML document. Steps, first hit wins:
+// 0. Custom selectors from the options (site-specific, most trusted)
 // 1. Structured elements: <time datetime>, itemprop="datePublished", ...
 // 2. Date in the article URL: /2025/07/13/ or /2025-07-13
 // 3. Visible text in date-like elements (.entry-date, .post-date, ...),
 //    preferring dates after a "published" label.
+// Update dates from structured elements are used only as a last resort.
 
 import { toIsoString } from "./format.ts";
 import { getLocale } from "./locales/index.ts";
 import { parseDate, pickPublishedDate } from "./parse.ts";
-import type { DateLocale, DateParts, ParseDateOptions } from "./types.ts";
+import type {
+  DateLocale,
+  DateParts,
+  FoundDateSource,
+  ParseDateOptions,
+} from "./types.ts";
 
 /** Options for finding a date in a document. */
 export type FindDateOptions = ParseDateOptions & {
@@ -19,13 +26,19 @@ export type FindDateOptions = ParseDateOptions & {
   locale?: DateLocale | string;
   /** UTC offset for dates without one. Default: the locale timezone. */
   timezone?: string;
-  /** Extra CSS selectors, checked before the defaults. */
-  selectors?: {
-    /** Elements with the date in attributes (datetime, content, title). */
-    primary?: string[];
-    /** Elements with the date in their visible text. */
-    secondary?: string[];
-  };
+  /**
+   * Site-specific CSS selectors, checked before everything else. Each
+   * element is read from its attributes (datetime, content, title, data-*),
+   * then from its visible text.
+   */
+  selectors?: string[];
+};
+
+/** A date found in a document. */
+export type FoundDate = {
+  parts: DateParts;
+  locale: DateLocale;
+  source: FoundDateSource;
 };
 
 export const defaultPrimarySelectors = [
@@ -126,7 +139,7 @@ const query = (doc: Document, selectors: string[]): Element[] => {
   return result;
 };
 
-const fromAttributes = (
+const fromElement = (
   el: Element,
   locale: DateLocale,
   options: ParseDateOptions,
@@ -142,34 +155,31 @@ const fromAttributes = (
   return pickPublishedDate(el.textContent || "", locale, options);
 };
 
-/** Find the publication date parts in a document, or null. */
+/** Find the publication date in a document, with where it came from. */
 export const findDateParts = (
   doc: Document,
   options: FindDateOptions = {},
-): { parts: DateParts; locale: DateLocale } | null => {
+): FoundDate | null => {
   const locale = resolveLocale(doc, options.locale);
-  const { selectors = {} } = options;
+
+  // 0. Custom selectors: the caller chose them, so take the first date.
+  for (const el of query(doc, options.selectors || [])) {
+    const parts = fromElement(el, locale, options);
+    if (parts) return { parts, locale, source: "selector" };
+  }
 
   // 1. Structured elements. Update dates only if nothing else is found.
   let updated: DateParts | null = null;
-  const primary = query(doc, [
-    ...(selectors.primary || []),
-    ...defaultPrimarySelectors,
-  ]);
-  for (const el of primary) {
-    const parts = fromAttributes(el, locale, options);
+  for (const el of query(doc, defaultPrimarySelectors)) {
+    const parts = fromElement(el, locale, options);
     if (!parts) continue;
-    if (!isUpdatedElement(el)) return { parts, locale };
+    if (!isUpdatedElement(el)) return { parts, locale, source: "structured" };
     updated ??= parts;
   }
 
   // 2 and 3. URL date and visible text.
-  const secondary = query(doc, [
-    ...(selectors.secondary || []),
-    ...defaultSecondarySelectors,
-  ]);
   let textDate: DateParts | null = null;
-  for (const el of secondary) {
+  for (const el of query(doc, defaultSecondarySelectors)) {
     textDate = pickPublishedDate(el.textContent || "", locale, options);
     if (textDate) break;
   }
@@ -181,12 +191,18 @@ export const findDateParts = (
       textDate.year === urlDate.year &&
       textDate.month === urlDate.month &&
       textDate.day === urlDate.day;
-    return { parts: sameDay && textDate ? textDate : urlDate, locale };
+    return sameDay && textDate
+      ? { parts: textDate, locale, source: "text" }
+      : { parts: urlDate, locale, source: "url" };
   }
 
-  const parts = textDate ?? updated;
-  return parts ? { parts, locale } : null;
+  if (textDate) return { parts: textDate, locale, source: "text" };
+  return updated ? { parts: updated, locale, source: "structured" } : null;
 };
+
+/** Format a found date as ISO 8601 with an explicit offset. */
+export const formatFoundDate = (found: FoundDate, timezone?: string): string =>
+  toIsoString(found.parts, timezone || found.locale.timezone);
 
 /**
  * Find the publication date in a document as an ISO 8601 string with an
@@ -197,7 +213,5 @@ export const findDate = (
   options: FindDateOptions = {},
 ): string => {
   const found = findDateParts(doc, options);
-  return found
-    ? toIsoString(found.parts, options.timezone || found.locale.timezone)
-    : "";
+  return found ? formatFoundDate(found, options.timezone) : "";
 };
