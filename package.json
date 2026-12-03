@@ -25,6 +25,7 @@
     "bun": ">=1.2"
   },
   "scripts": {
+    "extract": "bun scripts/extract.ts",
     "test": "bun test",
     "lint": "biome lint .",
     "typecheck": "tsc --noEmit",

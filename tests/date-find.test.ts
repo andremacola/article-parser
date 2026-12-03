@@ -71,6 +71,15 @@ describe("findDate - url and text", () => {
     );
   });
 
+  test("reads the date from the first url that has one", () => {
+    const doc = toDoc(`<p>Texto</p>`);
+    const url = [
+      "https://site.com.br/noticia?id=123",
+      "https://site.com.br/2025/07/13/noticia",
+    ];
+    expect(find(doc, { url })).toBe("2025-07-13T00:00:00-03:00");
+  });
+
   test("url date wins over a text date of another day", () => {
     const doc = toDoc(`<div class="post-meta">14/07/2025 às 10h30</div>`);
     expect(find(doc, { url: "https://site.com.br/2025/07/13/noticia" })).toBe(

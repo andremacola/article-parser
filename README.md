@@ -331,7 +331,8 @@ The publication date is searched in this order. The first valid date wins:
 4. **Custom selectors** from `date.selectors`.
 5. **Structured elements**: `[itemprop~=datePublished]`, `time[datetime]`,
    `abbr.published`, `time`, ... (attributes first, then text).
-6. **Article URL**: `/2025/07/13/` or `/2025-07-13`.
+6. **Article URL**: `/2025/07/13/` or `/2025-07-13`. The URL from the meta
+   tags is checked first, then the input URL.
 7. **Visible text** of date-like elements: `.published`, `.entry-date`,
    `.post-date`, `.post-meta`, `.data-publicacao`, ... A date after a
    "published" label ("Publicado em", "Published on") wins over a date after
@@ -418,7 +419,16 @@ bun run typecheck
 
 # type check + lint + tests
 bun run check
+
+# extract an article from a URL or a local HTML file
+bun run extract https://example.com/some-article
+bun run extract page.html https://example.com/original-url
 ```
+
+`bun run extract` prints the result (without the content), the time taken,
+and saves the content to `extracted/<title>.html`. For a local file, the
+optional second argument is the original URL, used for links and the date in
+the URL path.
 
 ## License
 

@@ -175,7 +175,7 @@ export default (
   if (!isUsableDate(metadata.published)) {
     const found = findDateParts(doc as unknown as Document, {
       ...dateOptions,
-      url: metadata.url,
+      url: [metadata.url, inputUrl],
     });
     metadata.published = found
       ? formatFoundDate(found, dateOptions.timezone)

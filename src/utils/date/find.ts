@@ -20,8 +20,11 @@ import type {
 
 /** Options for finding a date in a document. */
 export type FindDateOptions = ParseDateOptions & {
-  /** Article URL, used to read a date from its path. */
-  url?: string;
+  /**
+   * Article URL(s), used to read a date from the path. With a list, the
+   * first URL with a date wins.
+   */
+  url?: string | string[];
   /** Locale object or code ("pt-BR"). Default: from the document. */
   locale?: DateLocale | string;
   /** UTC offset for dates without one. Default: the locale timezone. */
@@ -184,7 +187,12 @@ export const findDateParts = (
     if (textDate) break;
   }
 
-  const urlDate = options.url ? dateFromUrl(options.url, options) : null;
+  const urls = Array.isArray(options.url) ? options.url : [options.url];
+  let urlDate: DateParts | null = null;
+  for (const url of urls) {
+    urlDate = url ? dateFromUrl(url, options) : null;
+    if (urlDate) break;
+  }
   if (urlDate) {
     // Prefer the text date when it is the same day: it may hold the time.
     const sameDay = textDate &&

@@ -41,6 +41,14 @@ describe("extractMetaData - invalid meta dates", () => {
     expect(extractMetaData(html).published).toBe("2025-07-13T10:30:00-03:00");
   });
 
+  test("reads the date from the input url when the meta url has none", () => {
+    const html = page(`<meta property="og:url" content="${url}">`);
+    const result = extractMetaData(html, "https://site.com.br/2025/07/13/x");
+    expect(result.url).toBe(url);
+    expect(result.published).toBe("2025-07-13T00:00:00-03:00");
+    expect(result.publishedSource).toBe("url");
+  });
+
   test("keeps a valid meta date", () => {
     const html = page(
       `<meta property="article:published_time" content="2025-07-10T08:00:00Z">`,
