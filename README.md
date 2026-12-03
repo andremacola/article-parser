@@ -426,10 +426,13 @@ bun run check
 # extract an article from a URL or a local HTML file
 bun run extract https://example.com/some-article
 bun run extract page.html https://example.com/original-url
+bun run extract https://example.com/some-article --content
 ```
 
 `bun run extract` prints the result (without the content), the time taken,
-and saves the content to `extracted/<title>.html`. For a local file, the
+and saves the content to `extracted/<title>.html`. With `--content`, it also
+prints the content in the terminal. Errors show a short message (e.g. "The
+server answered with HTTP 404"); add `--debug` to see the full error. For a local file, the
 optional second argument is the original URL, used for links and the date in
 the URL path.
 
