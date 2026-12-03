@@ -1,0 +1,5 @@
+# Formatting-only commits, ignored by git blame.
+# Enable with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format project with Biome
+cc815a8ad9a493ffef804ee71dc90c755972d300
