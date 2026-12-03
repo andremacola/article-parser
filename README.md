@@ -59,6 +59,7 @@ console.log(data);
   - [`removeTransformations()`](#removetransformationspatterns-regexp)
   - [Priority order](#priority-order)
 - [Content sanitization options](#content-sanitization-options)
+- [Publication date](#publication-date)
 
 ---
 
@@ -87,7 +88,10 @@ try {
 }
 ```
 
-The result can be `null` (when no article found) or an `ArticleData` object:
+The result is an `ArticleData` object, or `null` when the page has no valid URL
+or no title. When the page has metadata but no article body (or the body is
+shorter than `contentLengthThreshold`), the result keeps the metadata and
+`content` is `""`:
 
 ```ts
 interface ArticleData {
@@ -100,7 +104,8 @@ interface ArticleData {
   author?: string;        // author name
   content?: string;       // extracted article HTML
   source?: string;        // original publisher domain
-  published?: string;     // publication date string
+  published?: string;     // publication date (ISO 8601), "" when not found
+  publishedSource?: string; // where the date came from, see "Publication date"
   ttr?: number;           // estimated time to read (seconds), 0 = unknown
   type?: string;          // page type (e.g. "article")
 }
@@ -123,6 +128,8 @@ URL string or raw HTML content.
 | `allowedTags` | `string[]` | *(semantic/content tags)* | HTML tags to keep in output |
 | `allowedAttributes` | `Record<string, string[]>` | *(src, href, alt, etc.)* | Per-tag attributes to keep |
 | `allowedIframeDomains` | `string[]` | *(youtube, vimeo, etc.)* | Allowed domains for iframe src |
+| `date` | `DateOptions` | `{}` | Options to find the publication date, see [Publication date](#publication-date) |
+| `metaData` | `object` | — | **Deprecated**, use `date`. Legacy `primarySelectors`, `secondarySelectors` and `dateLanguage` |
 
 ```ts
 const article = await extract(url, {
@@ -352,6 +359,86 @@ const article = await extract(url, {
 ```
 
 To see the full defaults, refer to [`src/config.ts`](src/config.ts).
+
+---
+
+### Publication date
+
+The publication date is searched in this order. The first valid date wins:
+
+1. **Readability**: JSON-LD `datePublished` (with `@context`),
+   `article:published_time` and `parsely-pub-date`.
+2. **Meta tags**: `dc.date`, `og:updated_time`, `date` and others.
+3. **LD+JSON** `datePublished` not read by Readability.
+4. **Custom selectors** from `date.selectors`.
+5. **Structured elements**: `[itemprop~=datePublished]`, `time[datetime]`,
+   `abbr.published`, `time`, ... (attributes first, then text).
+6. **Article URL**: `/2025/07/13/` or `/2025-07-13`.
+7. **Visible text** of date-like elements: `.published`, `.entry-date`,
+   `.post-date`, `.post-meta`, `.data-publicacao`, ... A date after a
+   "published" label ("Publicado em", "Published on") wins over a date after
+   an "updated" label ("Atualizado em", "Updated").
+8. **Update date** from a structured element (`dateModified`, `.updated`), as
+   a last resort.
+
+Negative, zero or unreadable dates (`-0001-11-30`, `0000-00-00`) from steps
+1-3 are ignored, and the search goes on.
+
+Supported formats include ISO 8601, RFC 2822, `13/07/2025`, `13.07.2025`,
+`13 de julho de 2025`, `1º de julho de 2025`, `13 jul 2025`, `13/jul/2025`,
+`July 13, 2025`, and a time right after the date (`às 10h30`, `10:30`,
+`18h`, `07h33 pm`).
+
+#### `DateOptions`
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `locale` | `string` | from `<html lang>`, then `og:locale`, then `"en"` | Language of the dates: `"pt-BR"` or `"en"`. Decides how to read ambiguous dates (`07/08/2025` is 7 August in `pt-BR`, July 8 in `en`) and the default timezone |
+| `timezone` | `string` | locale timezone (`pt-BR`: `"-03:00"`, `en`: `"Z"`) | UTC offset for dates without one |
+| `selectors` | `string[]` | `[]` | Site-specific CSS selectors, checked before the structured elements and the URL. Each element is read from its attributes (`datetime`, `content`, `title`, `data-*`), then from its visible text |
+
+Month names from all locales are always accepted, because many pages declare
+the wrong language.
+
+```ts
+import { extract } from "@extractus/article-extractor";
+
+// The site shows: <span class="info-noticia">Publicado em 07/08/2025 às 10h30</span>
+const article = await extract(url, {
+  date: {
+    locale: "pt-BR",
+    selectors: [".info-noticia"],
+  },
+});
+
+article?.published; // "2025-08-07T13:30:00.000Z"
+article?.publishedSource; // "selector"
+```
+
+The default selectors are exported, to build your own list:
+
+```ts
+import {
+  defaultPrimarySelectors, // structured elements (step 5)
+  defaultSecondarySelectors, // date-like elements (step 7)
+} from "@extractus/article-extractor";
+```
+
+#### `publishedSource`
+
+| Value | The date came from |
+|---|---|
+| `"readability"` | Readability (step 1) |
+| `"meta"` | A meta tag (step 2) |
+| `"ld+json"` | An LD+JSON block (step 3) |
+| `"selector"` | A selector from `date.selectors` (step 4) |
+| `"structured"` | A structured element (steps 5 and 8) |
+| `"url"` | The article URL (step 6) |
+| `"text"` | Visible text of a date-like element (step 7) |
+| `""` | No date found |
+
+Use it to tune `date.selectors` per site: a site that falls back to `"url"`
+or `"text"` may have a better element to point at.
 
 ---
 
