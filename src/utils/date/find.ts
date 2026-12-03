@@ -17,6 +17,8 @@ export type FindDateOptions = ParseDateOptions & {
   url?: string;
   /** Locale object or code ("pt-BR"). Default: from the document. */
   locale?: DateLocale | string;
+  /** UTC offset for dates without one. Default: the locale timezone. */
+  timezone?: string;
   /** Extra CSS selectors, checked before the defaults. */
   selectors?: {
     /** Elements with the date in attributes (datetime, content, title). */
@@ -195,5 +197,7 @@ export const findDate = (
   options: FindDateOptions = {},
 ): string => {
   const found = findDateParts(doc, options);
-  return found ? toIsoString(found.parts, found.locale.timezone) : "";
+  return found
+    ? toIsoString(found.parts, options.timezone || found.locale.timezone)
+    : "";
 };

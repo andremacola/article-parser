@@ -13,6 +13,7 @@ export { toIsoString } from "./format.ts";
 export { allLocales, en, getLocale, ptBr } from "./locales/index.ts";
 export {
   extractDates,
+  isUsableDate,
   normalizeText,
   parseDate,
   pickPublishedDate,

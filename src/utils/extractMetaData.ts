@@ -2,7 +2,8 @@
 
 import { DOMParser } from "linkedom";
 import extractLdSchema from "./extractLdSchema.ts";
-import { findDate } from "./date/index.ts";
+import { findDate, isUsableDate } from "./date/index.ts";
+import type { FindDateOptions } from "./date/index.ts";
 
 /**
  * Find the content of the meta tag that best matches `attrs`.
@@ -32,7 +33,11 @@ function getMetaContentByPriority(
   return "";
 }
 
-export default (html: string, inputUrl = ""): Record<string, string> => {
+export default (
+  html: string,
+  inputUrl = "",
+  dateOptions: FindDateOptions = {},
+): Record<string, string> => {
   const entry: Record<string, string> = {
     url: "",
     shortlink: "",
@@ -155,8 +160,9 @@ export default (html: string, inputUrl = ""): Record<string, string> => {
     metadata.url = inputUrl;
   }
 
-  if (!metadata.published) {
+  if (!isUsableDate(metadata.published)) {
     metadata.published = findDate(doc as unknown as Document, {
+      ...dateOptions,
       url: metadata.url,
     });
   }

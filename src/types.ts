@@ -13,6 +13,40 @@ export type Transformation = {
   post?: (document: Document) => Document;
 };
 
+/** Options for finding the publication date. */
+export type DateOptions = {
+  /**
+   * Language used to read dates, e.g. "pt-BR" or "en".
+   * Default: from <html lang> or og:locale, then English.
+   */
+  locale?: string;
+  /**
+   * UTC offset for dates without one, e.g. "-03:00".
+   * Default: the locale timezone (pt-BR: "-03:00", en: "Z").
+   */
+  timezone?: string;
+  /** Extra CSS selectors, checked before the defaults. */
+  selectors?: {
+    /** Elements with the date in attributes (datetime, content, title). */
+    primary?: string[];
+    /** Elements with the date in their visible text. */
+    secondary?: string[];
+  };
+};
+
+/**
+ * Legacy date options from the old fork (v8).
+ * @deprecated Use `ParserOptions.date`.
+ */
+export type LegacyMetaDataOptions = {
+  /** Comma-separated string or list. Use `date.selectors.primary`. */
+  primarySelectors?: string | string[];
+  /** Comma-separated string or list. Use `date.selectors.secondary`. */
+  secondarySelectors?: string | string[];
+  /** Use `date.locale`. */
+  dateLanguage?: string;
+};
+
 /** Options for the article extraction process. */
 export type ParserOptions = {
   /** Words per minute for time-to-read estimation. Default: 300 */
@@ -29,6 +63,10 @@ export type ParserOptions = {
   allowedAttributes?: Record<string, string[]>;
   /** Allowed domains for iframe src. Default: youtube, vimeo, etc. */
   allowedIframeDomains?: string[];
+  /** Options for finding the publication date. */
+  date?: DateOptions;
+  /** @deprecated Use `date`. Still read when `date` is not set. */
+  metaData?: LegacyMetaDataOptions;
 };
 
 /** Extracted article data structure. */

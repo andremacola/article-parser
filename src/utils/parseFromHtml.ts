@@ -15,6 +15,9 @@ import {
 
 import extractMetaData from "./extractMetaData.ts";
 
+import { isUsableDate } from "./date/index.ts";
+import type { FindDateOptions } from "./date/index.ts";
+
 import extractWithReadability from "./extractWithReadability.ts";
 
 import { execPostParser, execPreParser } from "./transformation.ts";
@@ -48,13 +51,35 @@ const summarize = (
     : truncateByChar(text, maxlen).replace(/\n/g, " ");
 };
 
+const toList = (value?: string | string[]): string[] =>
+  (Array.isArray(value) ? value : (value || "").split(","))
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+/** Read date options, falling back to the legacy `metaData` options. */
+const getDateOptions = (parserOptions: ParserOptions): FindDateOptions => {
+  const { date, metaData } = parserOptions;
+  if (date || !metaData) return date || {};
+  return {
+    locale: metaData.dateLanguage,
+    selectors: {
+      primary: toList(metaData.primarySelectors),
+      secondary: toList(metaData.secondarySelectors),
+    },
+  };
+};
+
 // deno-lint-ignore require-await
 export default async (
   inputHtml: string,
   inputUrl = "",
   parserOptions: ParserOptions = {},
 ): Promise<ArticleData | null> => {
-  const meta = extractMetaData(inputHtml, inputUrl);
+  const meta = extractMetaData(
+    inputHtml,
+    inputUrl,
+    getDateOptions(parserOptions),
+  );
 
   let title = meta.title;
 
@@ -150,7 +175,11 @@ export default async (
     author: author || readabilityExtracted?.byline || "",
     favicon,
     source: readabilityExtracted?.siteName || getDomain(bestUrl),
-    published: fmtIso(readabilityExtracted?.publishedTime || published),
+    published: fmtIso(
+      isUsableDate(readabilityExtracted?.publishedTime)
+        ? readabilityExtracted?.publishedTime || ""
+        : published,
+    ),
     ttr: getTTR(textContent, imgcount, wordsPerMinute),
     type,
   };

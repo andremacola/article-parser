@@ -67,4 +67,9 @@ export {
   removeTransformations,
 } from "./utils/transformation.ts";
 
+export {
+  defaultPrimarySelectors,
+  defaultSecondarySelectors,
+} from "./utils/date/index.ts";
+
 export * from "./types.ts";

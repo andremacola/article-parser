@@ -6,7 +6,7 @@
 // many pages declare the wrong language. The given locale only decides how
 // to read ambiguous numeric dates (07/08/2025) and the default timezone.
 
-import { allLocales } from "./locales/index.ts";
+import { allLocales, en } from "./locales/index.ts";
 import type {
   DateLocale,
   DateMatch,
@@ -285,4 +285,20 @@ export const pickPublishedDate = (
       labeled.find((x) => !x.updated)?.parts ??
       labeled[0].parts
   );
+};
+
+/**
+ * Check if a date value from metadata is usable. Rejects empty values,
+ * negative or "zero" dates ("-0001-11-30T00:00:00", "0000-00-00") and
+ * values that no parser understands.
+ */
+export const isUsableDate = (
+  value: string | undefined,
+  options: ParseDateOptions = {},
+): boolean => {
+  if (!value || value.trim().startsWith("-")) return false;
+  if (parseDate(value, en, options)) return true;
+  const time = Date.parse(value);
+  return !isNaN(time) &&
+    new Date(time).getUTCFullYear() >= (options.minYear ?? 1990);
 };
