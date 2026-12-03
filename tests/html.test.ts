@@ -22,3 +22,15 @@ test('cleanify - removes unwanted elements/attributes', () => {
   assertEquals(result.includes('<address>4746 Kelly Drive, West Virginia</address>'), false)
   assertEquals(result.includes('style="border: solid 1px #000"'), false)
 })
+
+test('cleanify - keeps the text of disallowed tags and drops non-text tags', () => {
+  const html =
+    '<div><p>Primeiro <mark>marcado</mark>.</p><p><img src="a.jpg" class="x"> Segundo <b>forte</b></p>' +
+    '<script>alert(1)</script><style>p{}</style><noscript>sem js</noscript></div>'
+  const result = cleanify(html, {
+    allowedTags: ['img', 'br'],
+    allowedAttributes: { img: ['src'] },
+    allowedIframeDomains: []
+  })
+  assertEquals(result, 'Primeiro marcado.<img src="a.jpg"> Segundo forte')
+})

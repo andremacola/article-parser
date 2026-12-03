@@ -16,6 +16,19 @@ const cleanWhitespace = (str: string): string =>
     .replace(/\n{2,}/g, '\n')
     .trim()
 
+/** Disallowed tags removed with their content; others keep their text. */
+const DROP_WITH_CONTENT = new Set([
+  'head',
+  'title',
+  'script',
+  'style',
+  'noscript',
+  'template',
+  'textarea',
+  'option',
+  'iframe'
+])
+
 export const isHTML = (value: string): boolean => /<\/?[a-z][^>]*>/i.test(value)
 
 export const getCharset = (html: string): string => {
@@ -40,6 +53,14 @@ export const cleanify = (inputHtml: string, options: SanitizeOptions): string =>
     const tag = el.tagName.toLowerCase()
 
     if (!tagSet.has(tag)) {
+      // Unwrap, like sanitize-html "discard" in v8: dropping the subtree lost
+      // all text when allowedTags had no containers (e.g. ['img', 'br']).
+      if (!DROP_WITH_CONTENT.has(tag)) {
+        for (const child of Array.from(el.childNodes)) {
+          sanitize(child)
+        }
+        while (el.firstChild) el.parentNode?.insertBefore(el.firstChild, el)
+      }
       el.parentNode?.removeChild(el)
       return
     }

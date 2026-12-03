@@ -300,7 +300,7 @@ pre_one -> pre_three -> extraction -> post_two -> post_four
 
 ### Content sanitization options
 
-Extracted HTML is sanitized using a built-in DOM tree walker. Disallowed tags are removed (not escaped), and disallowed attributes are stripped. Configure via `parserOptions`:
+Extracted HTML is sanitized using a built-in DOM tree walker. A disallowed tag is removed but its text is kept (`<p>Hello <b>world</b></p>` with `allowedTags: ['img', 'br']` gives `Hello world`); `head`, `title`, `script`, `style`, `noscript`, `template`, `textarea`, `option` and disallowed `iframe` are removed with their content. Disallowed attributes are stripped. Configure via `parserOptions`:
 
 ```ts
 import { extract } from "@extractus/article-extractor";
