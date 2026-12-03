@@ -15,8 +15,8 @@ import {
 
 import extractMetaData from './extractMetaData.ts'
 
-import { isUsableDate } from './date/index.ts'
-import type { FindDateOptions } from './date/index.ts'
+import { getLocale, readDateValue, toIsoString } from './date/index.ts'
+import type { DateLocale, FindDateOptions } from './date/index.ts'
 
 import extractWithReadability from './extractWithReadability.ts'
 
@@ -26,13 +26,11 @@ import { defaultAllowedAttributes, defaultAllowedIframeDomains, defaultAllowedTa
 
 import type { ArticleData, ParserOptions, PublishedSource } from '../types.ts'
 
-const fmtIso = (input: string, enabled = true): string => {
-  if (!enabled) return input
-  try {
-    return new Date(input).toISOString()
-  } catch {
-    return input
-  }
+/** Format a date value as UTC ISO, or keep it as the page writes it. "" when unusable. */
+const formatDate = (value: string, locale: DateLocale, options: FindDateOptions, fmtIso: boolean): string => {
+  const parts = readDateValue(value, locale, options)
+  if (!parts) return ''
+  return fmtIso ? new Date(toIsoString(parts, options.timezone || locale.timezone)).toISOString() : value
 }
 
 const summarize = ({
@@ -46,7 +44,7 @@ const summarize = ({
   threshold: number
   maxlen: number
 }): string => {
-  return desc.length > threshold ? desc : truncateByChar(text, maxlen).replace(/\n/g, ' ')
+  return desc.length > threshold || !text ? desc : truncateByChar(text, maxlen).replace(/\n/g, ' ')
 }
 
 const toList = (value?: string | string[]): string[] =>
@@ -68,7 +66,8 @@ export default async (
   inputUrl = '',
   parserOptions: ParserOptions = {}
 ): Promise<ArticleData | null> => {
-  const meta = extractMetaData(inputHtml, inputUrl, getDateOptions(parserOptions))
+  const dateOptions = getDateOptions(parserOptions)
+  const meta = extractMetaData(inputHtml, inputUrl, dateOptions)
 
   let title = meta.title
 
@@ -82,6 +81,8 @@ export default async (
     author,
     published,
     publishedSource,
+    modified,
+    dateLocale,
     favicon: metaFav,
     type
   } = meta
@@ -96,7 +97,8 @@ export default async (
     allowedIframeDomains = defaultAllowedIframeDomains,
     unwantedElements = []
   } = parserOptions
-  const toIso = parserOptions.date?.fmtIso !== false
+  const fmtIso = parserOptions.date?.fmtIso !== false
+  const locale = getLocale(dateLocale)
 
   const links = unique(
     [url, shortlink, amphtml, canonical, inputUrl].filter(isValidUrl).map(purifyUrl as (s: string) => string)
@@ -133,9 +135,10 @@ export default async (
       }) || ''
   }
 
-  const textContent = content ? stripTags(content) : ''
+  let textContent = content ? stripTags(content) : ''
   if (textContent.length < contentLengthThreshold) {
     content = ''
+    textContent = ''
   }
 
   const description = summarize({
@@ -149,6 +152,7 @@ export default async (
   const favicon = metaFav ? absolutifyUrl(bestUrl, metaFav) : ''
 
   const imgcount = countImages(content)
+  const readabilityDate = formatDate(readabilityExtracted?.publishedTime || '', locale, dateOptions, fmtIso)
 
   return {
     url: bestUrl,
@@ -160,15 +164,13 @@ export default async (
     author: author || readabilityExtracted?.byline || '',
     favicon,
     source: readabilityExtracted?.siteName || getDomain(bestUrl),
-    ...(isUsableDate(readabilityExtracted?.publishedTime)
-      ? {
-          published: fmtIso(readabilityExtracted?.publishedTime || '', toIso),
-          publishedSource: 'readability' as const
-        }
+    ...(readabilityDate
+      ? { published: readabilityDate, publishedSource: 'readability' as const }
       : {
-          published: fmtIso(published, toIso),
+          published: formatDate(published, locale, dateOptions, fmtIso),
           publishedSource: publishedSource as PublishedSource | ''
         }),
+    modified: formatDate(modified, locale, dateOptions, fmtIso),
     ttr: getTTR(textContent, imgcount, wordsPerMinute),
     type
   }

@@ -36,6 +36,7 @@ const attributeLists: Record<string, string> = {
   image: 'image',
   author: 'author',
   published: 'datePublished',
+  modified: 'dateModified',
   type: '@type'
 }
 

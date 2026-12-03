@@ -80,9 +80,13 @@ export const defaultSecondarySelectors = [
 
 /** Hints that an element holds an update date, not a publication date. */
 const UPDATED_HINT = /modif|update|atualiza/i
+// WordPress marks an unmodified post as "entry-date published updated".
+const PUBLISHED_HINT = /publish|publica|created/i
 
-const isUpdatedElement = (el: Element): boolean =>
-  UPDATED_HINT.test(`${el.getAttribute('itemprop') || ''} ${el.getAttribute('class') || ''}`)
+const isUpdatedElement = (el: Element): boolean => {
+  const hints = `${el.getAttribute('itemprop') || ''} ${el.getAttribute('class') || ''}`
+  return UPDATED_HINT.test(hints) && !PUBLISHED_HINT.test(hints)
+}
 
 /**
  * Choose the locale: explicit option, then <html lang>, then og:locale.

@@ -98,20 +98,29 @@ test('parseFromHtml - multi transforms', async () => {
   removeTransformations()
 })
 
-test('parseFromHtml - unwantedElements removes elements before Readability', async () => {
+test('parseFromHtml - unwantedElements removes elements and skips invalid selectors', async () => {
   const text = 'Texto da notícia com conteúdo suficiente para o Readability. '.repeat(10)
   const html = `<html lang="pt-BR"><head><title>Título da notícia</title></head>
 <body class="has-btn"><article><h1>Título da notícia</h1>
 <time datetime="2025-07-13T10:30:00-03:00">13/07/2025</time>
-<p>${text}</p><aside><p>Leia também: outra notícia</p></aside>
+<p>${text}</p><p class="leia-tambem">Leia também: outra notícia</p>
 <div class="share-btn">Compartilhar no WhatsApp</div><p>${text}</p></article></body></html>`
   const url = 'https://site.com.br/noticia'
   const before = await parseFromHtml(html, url)
-  const after = await parseFromHtml(html, url, { unwantedElements: ['aside', '[class*=btn]', 'time'] })
+  const after = await parseFromHtml(html, url, { unwantedElements: ['.leia-tambem', 'div[', '[class*=btn]', 'time'] })
+  assertEquals(before?.content?.includes('Leia também'), true)
   assertEquals(before?.content?.includes('Compartilhar no WhatsApp'), true)
   assertEquals(after?.content?.includes('Texto da notícia'), true)
   assertEquals(after?.content?.includes('Leia também'), false)
   assertEquals(after?.content?.includes('Compartilhar no WhatsApp'), false)
   // metadata comes from the original HTML, so a removed <time> still gives the date
   assertEquals(after?.published, '2025-07-13T13:30:00.000Z')
+})
+
+test('parseFromHtml - keeps the meta description when there is no article', async () => {
+  const html = readText('tests/test-data/html-no-article.html')
+  const result = await parseFromHtml(html, 'https://somewhere.any/article')
+  assertEquals(result?.content, '')
+  assertEquals(result?.description, 'Few words about this article')
+  assertEquals(result?.ttr, 0)
 })

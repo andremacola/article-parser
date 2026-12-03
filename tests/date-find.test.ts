@@ -50,6 +50,13 @@ describe('findDate - structured elements', () => {
   })
 })
 
+test('the WordPress "entry-date published updated" element is a publication date', () => {
+  const doc = toDoc(
+    '<time class="entry-date published updated" datetime="2025-07-13T10:30:00-03:00">13 de julho de 2025</time>'
+  )
+  expect(find(doc)).toBe('2025-07-13T10:30:00-03:00')
+})
+
 describe('findDate - url and text', () => {
   test('reads the date from the url', () => {
     const doc = toDoc(`<p>Texto</p>`)

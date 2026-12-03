@@ -87,7 +87,8 @@ interface ArticleData {
   author?: string;        // author name
   content?: string;       // extracted article HTML
   source?: string;        // original publisher domain
-  published?: string;     // publication date (ISO 8601), "" when not found
+  published?: string;     // publication date (UTC ISO 8601), "" when not found
+  modified?: string;      // last update date, same format as published, "" when not found
   publishedSource?: string; // where the date came from, see "Publication date"
   ttr?: number;           // estimated time to read (seconds), 0 = unknown
   type?: string;          // page type (e.g. "article")
@@ -111,7 +112,7 @@ URL string or raw HTML content.
 | `allowedTags` | `string[]` | *(semantic/content tags)* | HTML tags to keep in output |
 | `allowedAttributes` | `Record<string, string[]>` | *(src, href, alt, etc.)* | Per-tag attributes to keep |
 | `allowedIframeDomains` | `string[]` | *(youtube, vimeo, etc.)* | Allowed domains for iframe src |
-| `unwantedElements` | `string[]` | `[]` | CSS selectors of elements to remove before Readability (ads, share bars, related posts). Runs after the `pre` transformations; `html`, `head` and `body` are never removed. Metadata (title, date, image) comes from the original HTML, so it is not affected |
+| `unwantedElements` | `string[]` | `[]` | CSS selectors of elements to remove before Readability (ads, share bars, related posts). Runs after the `pre` transformations; `html`, `head` and `body` are never removed. Meta tags and the date search read the original HTML, so they are not affected; the Readability `description` and date (`publishedSource: "readability"`) can change. An invalid selector is skipped |
 | `date` | `DateOptions` | `{}` | Options to find the publication date, see [Publication date](#publication-date) |
 | `metaData` | `object` | — | **Deprecated**, use `date`. Legacy `primarySelectors`, `secondarySelectors` and `dateLanguage` |
 
@@ -327,7 +328,8 @@ The publication date is searched in this order. The first valid date wins:
 
 1. **Readability**: JSON-LD `datePublished` (with `@context`),
    `article:published_time` and `parsely-pub-date`.
-2. **Meta tags**: `dc.date`, `og:updated_time`, `date` and others.
+2. **Meta tags** of the publication date: `dc.date`, `datePublished`,
+   `published_time`, `date` and others.
 3. **LD+JSON** `datePublished` not read by Readability.
 4. **Custom selectors** from `date.selectors`.
 5. **Structured elements**: `[itemprop~=datePublished]`, `time[datetime]`,
@@ -338,11 +340,18 @@ The publication date is searched in this order. The first valid date wins:
    `.post-date`, `.post-meta`, `.data-publicacao`, ... A date after a
    "published" label ("Publicado em", "Published on") wins over a date after
    an "updated" label ("Atualizado em", "Updated").
-8. **Update date** from a structured element (`dateModified`, `.updated`), as
-   a last resort.
+8. **Update date** from a structured element (`dateModified`, `.updated`).
+9. **Update date** from the meta tags (`article:modified_time`,
+   `og:updated_time`) or LD+JSON `dateModified`, as a last resort.
 
-Negative, zero or unreadable dates (`-0001-11-30`, `0000-00-00`) from steps
-1-3 are ignored, and the search goes on.
+Dates from steps 1-3 that are negative, zero, impossible, in the future or
+unreadable (`-0001-11-30`, `0000-00-00`, `2025-02-31`) are ignored, and the
+search goes on. They are read with the page locale and timezone, so
+`07/08/2025` on a pt-BR page is 7 August, and `2025-07-13T10:30:00` gets
+`-03:00`.
+
+The update date is also returned on its own in `modified`, from the meta
+tags or LD+JSON `dateModified`.
 
 Supported formats include ISO 8601, RFC 2822, `13/07/2025`, `13.07.2025`,
 `13 de julho de 2025`, `1º de julho de 2025`, `13 jul 2025`, `13/jul/2025`,
@@ -356,7 +365,7 @@ Supported formats include ISO 8601, RFC 2822, `13/07/2025`, `13.07.2025`,
 | `locale` | `string` | from `<html lang>`, then `og:locale`, then `"en"` | Language of the dates: `"pt-BR"` or `"en"`. Decides how to read ambiguous dates (`07/08/2025` is 7 August in `pt-BR`, July 8 in `en`) and the default timezone |
 | `timezone` | `string` | locale timezone (`pt-BR`: `"-03:00"`, `en`: `"Z"`) | UTC offset for dates without one |
 | `selectors` | `string[]` | `[]` | Site-specific CSS selectors, checked before the structured elements and the URL. Each element is read from its attributes (`datetime`, `content`, `title`, `data-*`), then from its visible text |
-| `fmtIso` | `boolean` | `true` | Convert `published` to UTC ISO (`"2026-12-02T08:08:21.000Z"`). With `false`, the date stays as the page writes it (`"2026-12-02T08:08:21+00:00"`); a date found in the page text gets the timezone offset (`"2025-07-13T10:30:00-03:00"`) |
+| `fmtIso` | `boolean` | `true` | Convert `published` and `modified` to UTC ISO (`"2026-12-02T08:08:21.000Z"`). With `false`, the date stays as the page writes it (`"2026-12-02T08:08:21+00:00"`); a date found in the page text gets the timezone offset (`"2025-07-13T10:30:00-03:00"`) |
 
 Month names from all locales are always accepted, because many pages declare
 the wrong language.
@@ -390,8 +399,8 @@ import {
 | Value | The date came from |
 |---|---|
 | `"readability"` | Readability (step 1) |
-| `"meta"` | A meta tag (step 2) |
-| `"ld+json"` | An LD+JSON block (step 3) |
+| `"meta"` | A meta tag (step 2, or step 9) |
+| `"ld+json"` | An LD+JSON block (step 3, or step 9) |
 | `"selector"` | A selector from `date.selectors` (step 4) |
 | `"structured"` | A structured element (steps 5 and 8) |
 | `"url"` | The article URL (step 6) |

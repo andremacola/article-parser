@@ -125,6 +125,8 @@ export type ArticleData = {
   published?: string
   /** Where the publication date came from. "" when there is no date. */
   publishedSource?: PublishedSource | ''
+  /** Last update date (article:modified_time, dateModified), in the same format as `published`. */
+  modified?: string
   /** Estimated time to read in seconds. */
   ttr?: number
   /** Page type (e.g. "article"). */

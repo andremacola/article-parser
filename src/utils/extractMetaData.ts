@@ -2,7 +2,7 @@
 
 import { DOMParser } from 'linkedom'
 import extractLdSchema from './extractLdSchema.ts'
-import { findDateParts, formatFoundDate, isUsableDate } from './date/index.ts'
+import { findDateParts, formatFoundDate, readDateValue, resolveLocale } from './date/index.ts'
 import type { FindDateOptions } from './date/index.ts'
 
 /**
@@ -40,6 +40,7 @@ export default (html: string, inputUrl = '', dateOptions: FindDateOptions = {}):
     author: '',
     source: '',
     published: '',
+    modified: '',
     favicon: '',
     type: ''
   }
@@ -68,21 +69,23 @@ export default (html: string, inputUrl = '', dateOptions: FindDateOptions = {}):
   ]
   const publishedTimeAttrs = [
     'article:published_time',
-    'article:modified_time',
-    'og:updated_time',
     'dc.date',
     'dc.date.issued',
     'dc.date.created',
     'dc:created',
     'dcterms.date',
     'datepublished',
-    'datemodified',
-    'updated_time',
-    'modified_time',
     'published_time',
     'release_date',
     'date',
     'parsely-pub-date'
+  ]
+  const modifiedTimeAttrs = [
+    'article:modified_time',
+    'og:updated_time',
+    'datemodified',
+    'updated_time',
+    'modified_time'
   ]
   const typeAttrs = ['og:type']
 
@@ -94,6 +97,7 @@ export default (html: string, inputUrl = '', dateOptions: FindDateOptions = {}):
     image: imageAttrs,
     author: authorAttrs,
     published: publishedTimeAttrs,
+    modified: modifiedTimeAttrs,
     type: typeAttrs
   }
 
@@ -121,6 +125,7 @@ export default (html: string, inputUrl = '', dateOptions: FindDateOptions = {}):
   }
 
   const publishedFromMeta = entry.published !== ''
+  const modifiedFromMeta = entry.modified !== ''
 
   const metadata = extractLdSchema(doc as unknown as Document, entry)
 
@@ -134,13 +139,21 @@ export default (html: string, inputUrl = '', dateOptions: FindDateOptions = {}):
     metadata.url = inputUrl
   }
 
-  if (!isUsableDate(metadata.published)) {
+  const locale = resolveLocale(doc as unknown as Document, dateOptions.locale)
+  metadata.dateLocale = locale.code
+  if (!readDateValue(metadata.modified, locale, dateOptions)) {
+    metadata.modified = ''
+  }
+
+  if (!readDateValue(metadata.published, locale, dateOptions)) {
     const found = findDateParts(doc as unknown as Document, {
       ...dateOptions,
+      locale,
       url: [metadata.url, inputUrl]
     })
-    metadata.published = found ? formatFoundDate(found, dateOptions.timezone) : ''
-    metadata.publishedSource = found?.source || ''
+    // The modified date is the last resort, after the page search.
+    metadata.published = found ? formatFoundDate(found, dateOptions.timezone) : metadata.modified
+    metadata.publishedSource = found?.source || (metadata.modified ? (modifiedFromMeta ? 'meta' : 'ld+json') : '')
   }
 
   return metadata

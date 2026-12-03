@@ -2,7 +2,7 @@
 
 import { describe, expect, test } from 'bun:test'
 import { defaultPrimarySelectors, defaultSecondarySelectors, extractFromHtml } from '../mod.ts'
-import { isUsableDate } from '../src/utils/date/index.ts'
+import { en, readDateValue } from '../src/utils/date/index.ts'
 import extractMetaData from '../src/utils/extractMetaData.ts'
 
 const url = 'https://site.com.br/noticias/titulo-da-noticia'
@@ -13,7 +13,7 @@ const page = (head: string, meta = '', lang = 'pt-BR'): string =>
   `<html lang="${lang}"><head><title>Título da notícia</title>${head}</head>
 <body><article><h1>Título da notícia</h1>${meta}${body}</article></body></html>`
 
-describe('isUsableDate', () => {
+describe('readDateValue', () => {
   test.each([
     ['2025-07-13T10:30:00-03:00', true],
     ['Thu, 31 Jul 2025 21:41:45 -0000', true],
@@ -22,9 +22,12 @@ describe('isUsableDate', () => {
     [undefined, false],
     ['-0001-11-30T00:00:00+00:00', false],
     ['0000-00-00 00:00:00', false],
-    ['not a date', false]
+    ['not a date', false],
+    ['2099-01-01', false],
+    ['2025-02-31', false],
+    ['Comments 12', false]
   ])('%s -> %s', (value, expected) => {
-    expect(isUsableDate(value)).toBe(expected)
+    expect(readDateValue(value, en) !== null).toBe(expected)
   })
 })
 
@@ -173,4 +176,46 @@ describe('parseFromHtml - publishedSource', () => {
 test('exports the default selectors', () => {
   expect(defaultPrimarySelectors).toContain('time[datetime]')
   expect(defaultSecondarySelectors).toContain('.entry-date')
+})
+
+describe('parseFromHtml - published and modified dates', () => {
+  const modifiedMeta = '<meta property="article:modified_time" content="2025-07-20T10:00:00Z">'
+
+  test('a published meta date wins over a modified one, which is returned apart', async () => {
+    const html = page(`${modifiedMeta}<meta name="published_time" content="2025-07-13T10:00:00Z">`)
+    const result = await extractFromHtml(html, url)
+    expect(result?.published).toBe('2025-07-13T10:00:00.000Z')
+    expect(result?.modified).toBe('2025-07-20T10:00:00.000Z')
+  })
+
+  test('LD+JSON datePublished wins over a modified meta date', async () => {
+    const ld = JSON.stringify({ '@type': 'NewsArticle', datePublished: '2025-07-13T10:00:00Z' })
+    const html = page(`${modifiedMeta}<script type="application/ld+json">${ld}</script>`)
+    const result = await extractFromHtml(html, url)
+    expect(result?.published).toBe('2025-07-13T10:00:00.000Z')
+    expect(result?.publishedSource).toBe('ld+json')
+  })
+
+  test('the modified date is the last resort for published', async () => {
+    const result = await extractFromHtml(page(modifiedMeta), url)
+    expect(result?.published).toBe('2025-07-20T10:00:00.000Z')
+    expect(result?.publishedSource).toBe('meta')
+  })
+
+  test('an impossible meta date gives way to the page date', async () => {
+    const html = page('<meta name="dc.date" content="2025-02-31">', '<div class="entry-date">13/07/2025</div>')
+    const result = await extractFromHtml(html, url)
+    expect(result?.published).toBe('2025-07-13T03:00:00.000Z')
+    expect(result?.publishedSource).toBe('text')
+  })
+
+  test.each([
+    ['07/08/2025', '2025-08-07T03:00:00.000Z'],
+    ['13 de julho de 2025', '2025-07-13T03:00:00.000Z'],
+    ['2025-07-13T10:30:00', '2025-07-13T13:30:00.000Z']
+  ])('a pt-BR meta date %s is read with the page locale and timezone', async (value, expected) => {
+    const result = await extractFromHtml(page(`<meta name="dc.date" content="${value}">`), url)
+    expect(result?.published).toBe(expected)
+    expect(result?.publishedSource).toBe('meta')
+  })
 })

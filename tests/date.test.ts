@@ -154,3 +154,7 @@ describe('getLocale', () => {
     expect(getLocale(code).code).toBe(expected)
   })
 })
+
+test.each(['13 jul 10:30', '13 jul 10h30'])('a time after a date with no year is not a year: %s', text => {
+  expect(read(text)).toBeNull()
+})
