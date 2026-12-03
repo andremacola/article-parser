@@ -60,7 +60,8 @@ test("extract - no article from url", async () => {
     {},
     fetcher,
   );
-  assertEquals(result, null);
+  assertEquals(result?.title, "Article title here - ArticleParser");
+  assertEquals(result?.content, "");
 });
 
 test("extract - empty content from url", async () => {

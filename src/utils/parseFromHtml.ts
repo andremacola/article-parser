@@ -100,33 +100,36 @@ export default async (
     bestUrl,
   );
 
-  if (!readabilityExtracted) {
-    return null;
-  }
-
-  const extractedContent = readabilityExtracted.content;
-  const postTransformedHtml = execPostParser(extractedContent, links);
-  const content = cleanify(postTransformedHtml, {
-    allowedTags,
-    allowedAttributes,
-    allowedIframeDomains,
-  });
-
-  if (!content) {
-    return null;
+  if (!title) {
+    title = readabilityExtracted?.title || "";
   }
 
   if (!title) {
-    title = readabilityExtracted.title;
-  }
-
-  const textContent = stripTags(content);
-  if (textContent.length < contentLengthThreshold) {
     return null;
   }
 
+  // When no article body is found (or it is too short), keep the metadata
+  // and return an empty `content` instead of discarding the whole result.
+  let content = "";
+  if (readabilityExtracted) {
+    const postTransformedHtml = execPostParser(
+      readabilityExtracted.content,
+      links,
+    );
+    content = cleanify(postTransformedHtml, {
+      allowedTags,
+      allowedAttributes,
+      allowedIframeDomains,
+    }) || "";
+  }
+
+  const textContent = content ? stripTags(content) : "";
+  if (textContent.length < contentLengthThreshold) {
+    content = "";
+  }
+
   const description = summarize({
-    desc: readabilityExtracted.excerpt || metaDesc,
+    desc: readabilityExtracted?.excerpt || metaDesc,
     text: textContent,
     threshold: descriptionLengthThreshold,
     maxlen: descriptionTruncateLen,
@@ -144,10 +147,10 @@ export default async (
     links,
     image,
     content,
-    author: author || readabilityExtracted.byline || "",
+    author: author || readabilityExtracted?.byline || "",
     favicon,
-    source: readabilityExtracted.siteName || getDomain(bestUrl),
-    published: fmtIso(readabilityExtracted.publishedTime || published),
+    source: readabilityExtracted?.siteName || getDomain(bestUrl),
+    published: fmtIso(readabilityExtracted?.publishedTime || published),
     ttr: getTTR(textContent, imgcount, wordsPerMinute),
     type,
   };

@@ -29,8 +29,12 @@ test("parseFromHtml - webpage without link", async () => {
 
 test("parseFromHtml - webpage with no main article", async () => {
   const html = readText("tests/test-data/html-no-article.html");
-  const result = await parseFromHtml(html);
-  assertEquals(result, null);
+  const result = await parseFromHtml(
+    html,
+    "https://somewhere.com/path/to/no/article",
+  );
+  assertEquals(result?.title, "Article title here - ArticleParser");
+  assertEquals(result?.content, "");
 });
 
 test("parseFromHtml - webpage with very short article", async () => {
@@ -38,7 +42,8 @@ test("parseFromHtml - webpage with very short article", async () => {
     "tests/test-data/html-too-short-article.html",
   );
   const result = await parseFromHtml(html, "abcd");
-  assertEquals(result, null);
+  assertEquals(result?.title, "TechNews");
+  assertEquals(result?.content, "");
 });
 
 test("parseFromHtml - webpage with article but no source", async () => {
