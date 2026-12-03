@@ -4,29 +4,35 @@ import { DOMParser } from "linkedom";
 import extractLdSchema from "./extractLdSchema.ts";
 import findDate from "./findDate.ts";
 
-function getMetaContentByNameOrProperty(
-  node: Element,
-  attributeLists: Record<string, string[]>,
-): { key: string; content: string } | null {
-  const content = node.getAttribute("content");
-  if (!content) return null;
-
-  const property = node
-    .getAttribute("property")?.toLowerCase() ??
-    node.getAttribute("itemprop")?.toLowerCase();
-
-  const name = node.getAttribute("name")?.toLowerCase();
-
-  for (const [key, attrs] of Object.entries(attributeLists)) {
-    if (attrs.includes(property || "") || attrs.includes(name || "")) {
-      return { key, content };
+/**
+ * Find the content of the meta tag that best matches `attrs`.
+ * Attributes are checked in priority order (first wins). When several meta
+ * tags share the same attribute, the last one in the document wins.
+ */
+function getMetaContentByPriority(
+  nodes: Element[],
+  attrs: string[],
+): string {
+  for (const attr of attrs) {
+    let content = "";
+    for (const node of nodes) {
+      const value = node.getAttribute("content");
+      if (!value) continue;
+      const names = [
+        node.getAttribute("property"),
+        node.getAttribute("itemprop"),
+        node.getAttribute("name"),
+      ].map((x) => x?.toLowerCase());
+      if (names.includes(attr)) {
+        content = value;
+      }
     }
+    if (content) return content;
   }
-
-  return null;
+  return "";
 }
 
-export default (html: string): Record<string, string> => {
+export default (html: string, inputUrl = ""): Record<string, string> => {
   const entry: Record<string, string> = {
     url: "",
     shortlink: "",
@@ -54,25 +60,25 @@ export default (html: string): Record<string, string> => {
     "parsely-link",
   ];
   const titleAttrs = [
-    "title",
     "og:title",
     "twitter:title",
     "parsely-title",
+    "title",
   ];
   const descriptionAttrs = [
-    "description",
     "og:description",
     "twitter:description",
     "parsely-description",
+    "description",
   ];
   const imageAttrs = [
-    "image",
     "og:image",
     "og:image:url",
     "og:image:secure_url",
     "twitter:image",
     "twitter:image:src",
     "parsely-image-url",
+    "image",
   ];
   const authorAttrs = [
     "author",
@@ -117,28 +123,37 @@ export default (html: string): Record<string, string> => {
   };
 
   const doc = new DOMParser().parseFromString(html, "text/html");
-  entry.title = doc.querySelector("head > title")?.textContent || "";
 
   Array.from(doc.getElementsByTagName("link")).forEach((node) => {
     const rel = node.getAttribute("rel");
     const href = node.getAttribute("href");
     if (rel && href) {
-      entry[rel] = href;
+      if (!entry[rel] || rel === "canonical") {
+        entry[rel] = href;
+      }
       if (rel === "icon" || rel === "shortcut icon") {
         entry.favicon = href;
       }
     }
   });
 
-  Array.from(doc.getElementsByTagName("meta")).forEach((node) => {
-    const result = getMetaContentByNameOrProperty(node, attributeLists);
-    const val = result?.content || "";
-    if (val !== "" && result) {
-      entry[result.key] = val;
+  const metaNodes = Array.from(doc.getElementsByTagName("meta"));
+  for (const [key, attrs] of Object.entries(attributeLists)) {
+    const val = getMetaContentByPriority(metaNodes, attrs);
+    if (val !== "") {
+      entry[key] = val;
     }
-  });
+  }
 
   const metadata = extractLdSchema(doc as unknown as Document, entry);
+
+  if (!metadata.title) {
+    metadata.title = doc.querySelector("head > title")?.textContent || "";
+  }
+
+  if (!metadata.url) {
+    metadata.url = inputUrl;
+  }
 
   if (!metadata.published) {
     metadata.published = findDate(doc as unknown as Document) || "";

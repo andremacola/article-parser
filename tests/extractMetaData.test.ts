@@ -82,3 +82,78 @@ test("extractMetaData - find date", () => {
   assertEquals(isDateString(result2.published), true);
   assertEquals(isDateString(result3.published), true);
 });
+
+test("extractMetaData - og tags take priority over generic tags", () => {
+  const html = `<html><head>
+<title>Page title</title>
+<meta property="og:title" content="OG title">
+<meta property="og:description" content="OG description">
+<meta property="og:image" content="https://example.com/og.jpg">
+<meta name="title" content="Generic title">
+<meta name="description" content="Generic description">
+<meta name="image" content="https://example.com/generic.jpg">
+</head><body></body></html>`;
+  const result = extractMetaData(html);
+  assertEquals(result.title, "OG title");
+  assertEquals(result.description, "OG description");
+  assertEquals(result.image, "https://example.com/og.jpg");
+});
+
+test("extractMetaData - last meta tag wins for the same attribute", () => {
+  const html = `<html><head>
+<meta property="og:title" content="First OG title">
+<meta property="og:title" content="Last OG title">
+</head><body></body></html>`;
+  const result = extractMetaData(html);
+  assertEquals(result.title, "Last OG title");
+});
+
+test("extractMetaData - matches meta attributes case-insensitively", () => {
+  const html = `<html><head>
+<meta itemprop="datePublished" content="2025-07-13T10:00:00Z">
+</head><body></body></html>`;
+  const result = extractMetaData(html);
+  assertEquals(result.published, "2025-07-13T10:00:00Z");
+});
+
+test("extractMetaData - uses <title> only when no meta title exists", () => {
+  const withMeta = extractMetaData(`<html><head>
+<title>Page title</title>
+<meta name="twitter:title" content="Twitter title">
+</head><body></body></html>`);
+  assertEquals(withMeta.title, "Twitter title");
+
+  const withoutMeta = extractMetaData(`<html><head>
+<title>Page title</title>
+</head><body></body></html>`);
+  assertEquals(withoutMeta.title, "Page title");
+});
+
+test("extractMetaData - canonical always wins, other links keep the first", () => {
+  const html = `<html><head>
+<link rel="canonical" href="https://example.com/first">
+<link rel="canonical" href="https://example.com/last">
+<link rel="amphtml" href="https://example.com/amp-first">
+<link rel="amphtml" href="https://example.com/amp-last">
+</head><body></body></html>`;
+  const result = extractMetaData(html);
+  assertEquals(result.canonical, "https://example.com/last");
+  assertEquals(result.amphtml, "https://example.com/amp-first");
+});
+
+test("extractMetaData - falls back to input url when no url meta", () => {
+  const html = `<html><head><title>No url</title></head><body></body></html>`;
+  assertEquals(
+    extractMetaData(html, "https://example.com/input").url,
+    "https://example.com/input",
+  );
+  assertEquals(extractMetaData(html).url, "");
+
+  const withMeta = `<html><head>
+<meta property="og:url" content="https://example.com/og">
+</head><body></body></html>`;
+  assertEquals(
+    extractMetaData(withMeta, "https://example.com/input").url,
+    "https://example.com/og",
+  );
+});

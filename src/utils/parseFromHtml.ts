@@ -54,7 +54,7 @@ export default async (
   inputUrl = "",
   parserOptions: ParserOptions = {},
 ): Promise<ArticleData | null> => {
-  const meta = extractMetaData(inputHtml);
+  const meta = extractMetaData(inputHtml, inputUrl);
 
   let title = meta.title;
 
