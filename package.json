@@ -27,9 +27,10 @@
   "scripts": {
     "extract": "bun scripts/extract.ts",
     "test": "bun test",
-    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "lint": "biome lint --write .",
     "typecheck": "tsc --noEmit",
-    "check": "bun run typecheck && bun run lint && bun test"
+    "check": "bun run typecheck && biome check . && bun test"
   },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",

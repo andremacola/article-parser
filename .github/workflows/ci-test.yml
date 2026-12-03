@@ -20,8 +20,8 @@ jobs:
       - name: typecheck
         run: bun run typecheck
 
-      - name: lint
-        run: bun run lint
+      - name: format and lint
+        run: bunx biome ci .
 
       - name: test
         run: bun test

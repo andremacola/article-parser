@@ -20,11 +20,14 @@ Make sure your code lints before opening a pull request.
 ```bash
 cd article-extractor
 
-# check coding convention issue
+# format code
+bun run format
+
+# check and fix lint issues
 bun run lint
 
-# auto fix coding convention issue
-bunx biome lint --write .
+# type check + format/lint check + tests
+bun run check
 ```
 
 ## Testing

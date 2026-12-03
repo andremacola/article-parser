@@ -411,6 +411,9 @@ bun install
 # run tests
 bun test
 
+# format (also runs on save in VS Code, see .vscode/)
+bun run format
+
 # lint
 bun run lint
 
@@ -429,6 +432,48 @@ bun run extract page.html https://example.com/original-url
 and saves the content to `extracted/<title>.html`. For a local file, the
 optional second argument is the original URL, used for links and the date in
 the URL path.
+
+### Code style
+
+Formatting and lint use [Biome](https://biomejs.dev) (`biome.json`) and
+`.editorconfig`: 2 spaces, single quotes, no semicolons, no trailing commas,
+120 columns. VS Code formats on save with the Biome extension
+(recommended in `.vscode/extensions.json`). CI fails on unformatted code.
+
+The whole project was formatted in one commit, listed in
+`.git-blame-ignore-revs`. To hide it from `git blame`:
+
+```bash
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
+### Syncing with upstream
+
+Upstream uses another code style (double quotes, semicolons). A git merge
+driver ([`scripts/merge-driver.ts`](scripts/merge-driver.ts), enabled for
+`*.ts` in `.gitattributes`) formats the base, fork and upstream versions of
+each file with this fork's rules before merging, so conflicts show only real
+changes.
+
+Setup, once per clone:
+
+```bash
+git remote add upstream https://github.com/extractus/article-extractor.git
+git config merge.biome.name "Format with Biome, then merge"
+git config merge.biome.driver "bun scripts/merge-driver.ts %O %A %B %P"
+```
+
+Sync:
+
+```bash
+git fetch upstream
+git merge upstream/main
+bun run format # format files that upstream added
+bun run check
+```
+
+Files deleted in the fork but changed upstream (e.g. `src/utils/findDate.ts`,
+replaced by `src/utils/date/`) still need a manual decision.
 
 ## License
 

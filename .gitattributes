@@ -1,0 +1,2 @@
+# Format base, ours and theirs with Biome before merging (see README "Syncing with upstream")
+*.ts merge=biome
