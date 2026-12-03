@@ -13,7 +13,7 @@ Extract main article, main image and meta data from URL.
 ## Install
 
 ```bash
-bun add github:andremacola/article-parser#sds-prod
+bun add github:andremacola/article-parser#prod-9
 ```
 
 Requirements:
