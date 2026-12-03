@@ -1,6 +1,7 @@
 // tests/transformation.test.ts
 
-import { assertEquals } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals } from "./assert.ts";
 import {
   addTransformations,
   execPostParser,
@@ -10,7 +11,7 @@ import {
   removeTransformations,
 } from "../src/utils/transformation.ts";
 
-Deno.test("add one transformation object", () => {
+test("add one transformation object", () => {
   const result = addTransformations({
     patterns: [
       /http(s?):\/\/([\w]+.)?def.tld\/*/,
@@ -25,7 +26,7 @@ Deno.test("add one transformation object", () => {
   assertEquals(result, 1);
 });
 
-Deno.test("add multi transformation object", () => {
+test("add multi transformation object", () => {
   const result = addTransformations([
     {
       patterns: [
@@ -43,7 +44,7 @@ Deno.test("add multi transformation object", () => {
   assertEquals(result, 2);
 });
 
-Deno.test("add transformation object without patterns", () => {
+test("add transformation object without patterns", () => {
   const result = addTransformations({
     patterns: [],
     pre: (document: Document) => {
@@ -56,7 +57,7 @@ Deno.test("add transformation object without patterns", () => {
   assertEquals(result, 0);
 });
 
-Deno.test("add transformation object without valid patterns", () => {
+test("add transformation object without valid patterns", () => {
   const result = addTransformations({
     patterns: 123 as unknown as RegExp[],
     pre: (document: Document) => {
@@ -69,7 +70,7 @@ Deno.test("add transformation object without valid patterns", () => {
   assertEquals(result, 0);
 });
 
-Deno.test("get all transformations", () => {
+test("get all transformations", () => {
   const result = getTransformations();
   assertEquals(result.length, 3);
   assertEquals(
@@ -78,7 +79,7 @@ Deno.test("get all transformations", () => {
   );
 });
 
-Deno.test("remove one transformation", () => {
+test("remove one transformation", () => {
   addTransformations([
     {
       patterns: [
@@ -105,7 +106,7 @@ Deno.test("remove one transformation", () => {
   assertEquals(result, 2);
 });
 
-Deno.test("get all transformations again", () => {
+test("get all transformations again", () => {
   const result = getTransformations();
   assertEquals(result.length, 4);
   assertEquals(
@@ -114,7 +115,7 @@ Deno.test("get all transformations again", () => {
   );
 });
 
-Deno.test("find transformations", () => {
+test("find transformations", () => {
   addTransformations([
     {
       patterns: [
@@ -139,7 +140,7 @@ Deno.test("find transformations", () => {
   assertEquals(foundTwo.length, 2);
 });
 
-Deno.test("execPreParser", () => {
+test("execPreParser", () => {
   addTransformations([
     {
       patterns: [
@@ -170,7 +171,7 @@ Deno.test("execPreParser", () => {
   );
 });
 
-Deno.test("execPostParser", () => {
+test("execPostParser", () => {
   addTransformations([
     {
       patterns: [
@@ -197,7 +198,7 @@ Deno.test("execPostParser", () => {
   assertEquals(result.includes("<b>user</b>"), false);
 });
 
-Deno.test("remove all transformations", () => {
+test("remove all transformations", () => {
   const result = removeTransformations();
   assertEquals(result, 7);
   assertEquals(getTransformations().length, 0);

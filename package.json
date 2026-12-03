@@ -1,0 +1,43 @@
+{
+  "name": "@extractus/article-extractor",
+  "version": "9.0.1",
+  "description": "To extract main article from given URL",
+  "homepage": "https://github.com/extractus/article-extractor",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andremacola/article-parser.git"
+  },
+  "author": "@extractus",
+  "license": "MIT",
+  "type": "module",
+  "module": "./mod.ts",
+  "types": "./mod.ts",
+  "exports": {
+    ".": "./mod.ts"
+  },
+  "files": [
+    "mod.ts",
+    "src/",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "bun": ">=1.2"
+  },
+  "scripts": {
+    "test": "bun test",
+    "lint": "biome lint .",
+    "typecheck": "tsc --noEmit",
+    "check": "bun run typecheck && bun run lint && bun test"
+  },
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "@pwshub/bellajs": "13.1.1",
+    "linkedom": "^0.18.13"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}

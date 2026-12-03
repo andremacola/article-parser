@@ -2,6 +2,14 @@
 
 Extract main article, main image and meta data from URL.
 
+> **Fork note:** this fork uses [Bun](https://bun.sh) as runtime, package
+> manager and test runner. The package exports the TypeScript source
+> (`mod.ts`) directly, so it is meant to be consumed from Bun:
+>
+> ```bash
+> bun add github:andremacola/article-parser#sds-prod
+> ```
+
 [![JSR](https://jsr.io/badges/@extractus/article-extractor)](https://jsr.io/@extractus/article-extractor)
 [![npm version](https://badge.fury.io/js/@extractus%2Farticle-extractor.svg)](https://badge.fury.io/js/@extractus%2Farticle-extractor)
 ![CI test](https://github.com/extractus/article-extractor/workflows/ci-test/badge.svg)
@@ -350,17 +358,21 @@ To see the full defaults, refer to [`src/config.ts`](src/config.ts).
 ## Development
 
 ```bash
-git clone https://github.com/extractus/article-extractor.git
-cd article-extractor
+git clone https://github.com/andremacola/article-parser.git
+cd article-parser
+bun install
 
 # run tests
-deno test --allow-all
+bun test
 
 # lint
-deno lint
+bun run lint
 
-# build npm package
-deno run -A ./scripts/build_npm.ts
+# type check
+bun run typecheck
+
+# type check + lint + tests
+bun run check
 ```
 
 ## License

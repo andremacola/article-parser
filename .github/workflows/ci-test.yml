@@ -5,23 +5,26 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        deno-version: ["lts", "canary"]
 
     steps:
       - uses: actions/checkout@v7
 
-      - name: Setup Deno
-        uses: denoland/setup-deno@v2
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          deno-version: ${{ matrix.deno-version }}
+          bun-version: latest
+
+      - name: install
+        run: bun install --frozen-lockfile
+
+      - name: typecheck
+        run: bun run typecheck
 
       - name: lint
-        run: deno lint
+        run: bun run lint
 
       - name: test
-        run: deno test --allow-all
+        run: bun test
 
       - name: audit
-        run: deno audit
+        run: bun audit

@@ -1,13 +1,14 @@
 // tests/config.test.ts
 
-import { assertEquals } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals } from "./assert.ts";
 import {
   defaultAllowedAttributes,
   defaultAllowedIframeDomains,
   defaultAllowedTags,
 } from "../src/config.ts";
 
-Deno.test("defaultAllowedTags - contains expected tags", () => {
+test("defaultAllowedTags - contains expected tags", () => {
   assertEquals(defaultAllowedTags.includes("a"), true);
   assertEquals(defaultAllowedTags.includes("img"), true);
   assertEquals(defaultAllowedTags.includes("p"), true);
@@ -15,7 +16,7 @@ Deno.test("defaultAllowedTags - contains expected tags", () => {
   assertEquals(defaultAllowedTags.includes("style"), false);
 });
 
-Deno.test("defaultAllowedAttributes - contains expected attributes", () => {
+test("defaultAllowedAttributes - contains expected attributes", () => {
   assertEquals(defaultAllowedAttributes.a, ["href", "target", "title"]);
   assertEquals(defaultAllowedAttributes.img, ["src", "srcset", "alt", "title"]);
   assertEquals(defaultAllowedAttributes.iframe, [
@@ -28,7 +29,7 @@ Deno.test("defaultAllowedAttributes - contains expected attributes", () => {
   ]);
 });
 
-Deno.test("defaultAllowedIframeDomains - contains expected domains", () => {
+test("defaultAllowedIframeDomains - contains expected domains", () => {
   assertEquals(defaultAllowedIframeDomains.includes("youtube.com"), true);
   assertEquals(defaultAllowedIframeDomains.includes("vimeo.com"), true);
   assertEquals(defaultAllowedIframeDomains.includes("evil.com"), false);

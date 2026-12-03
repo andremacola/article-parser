@@ -1,5 +1,7 @@
 // tests/helpers.ts
 
+import { readFileSync } from "node:fs";
+
 export const createMockFetcher = (
   body: string,
   contentType: string,
@@ -13,3 +15,5 @@ export const createMockFetcher = (
       }),
     );
 };
+
+export const readText = (path: string): string => readFileSync(path, "utf8");

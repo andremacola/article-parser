@@ -1,6 +1,8 @@
 // tests/parseFromHtml.test.ts
 
-import { assertEquals } from "@std/assert";
+import { test } from "bun:test";
+import { readText } from "./helpers.ts";
+import { assertEquals } from "./assert.ts";
 import { extractFromHtml as parseFromHtml } from "../src/main.ts";
 import {
   addTransformations,
@@ -13,42 +15,42 @@ const expDesc = [
   "Draped neatly on a hanger, the melons could be said to resemble knowledgeable pigs.",
 ].join(" ");
 
-Deno.test("parseFromHtml - webpage with no title", async () => {
-  const html = Deno.readTextFileSync("tests/test-data/html-no-title.html");
+test("parseFromHtml - webpage with no title", async () => {
+  const html = readText("tests/test-data/html-no-title.html");
   const result = await parseFromHtml(html);
   assertEquals(result, null);
 });
 
-Deno.test("parseFromHtml - webpage without link", async () => {
-  const html = Deno.readTextFileSync("tests/test-data/html-no-link.html");
+test("parseFromHtml - webpage without link", async () => {
+  const html = readText("tests/test-data/html-no-link.html");
   const result = await parseFromHtml(html);
   assertEquals(result, null);
 });
 
-Deno.test("parseFromHtml - webpage with no main article", async () => {
-  const html = Deno.readTextFileSync("tests/test-data/html-no-article.html");
+test("parseFromHtml - webpage with no main article", async () => {
+  const html = readText("tests/test-data/html-no-article.html");
   const result = await parseFromHtml(html);
   assertEquals(result, null);
 });
 
-Deno.test("parseFromHtml - webpage with very short article", async () => {
-  const html = Deno.readTextFileSync(
+test("parseFromHtml - webpage with very short article", async () => {
+  const html = readText(
     "tests/test-data/html-too-short-article.html",
   );
   const result = await parseFromHtml(html, "abcd");
   assertEquals(result, null);
 });
 
-Deno.test("parseFromHtml - webpage with article but no source", async () => {
-  const html = Deno.readTextFileSync(
+test("parseFromHtml - webpage with article but no source", async () => {
+  const html = readText(
     "tests/test-data/html-article-no-source.html",
   );
   const result = await parseFromHtml(html);
   assertEquals(result?.source, "somewhere.any");
 });
 
-Deno.test("parseFromHtml - webpage with data-src in img tag", async () => {
-  const html = Deno.readTextFileSync(
+test("parseFromHtml - webpage with data-src in img tag", async () => {
+  const html = readText(
     "tests/test-data/html-article-with-data-src.html",
   );
   const result = await parseFromHtml(html);
@@ -66,8 +68,8 @@ Deno.test("parseFromHtml - webpage with data-src in img tag", async () => {
   );
 });
 
-Deno.test("parseFromHtml - regular article", async () => {
-  const html = Deno.readTextFileSync("tests/test-data/regular-article.html");
+test("parseFromHtml - regular article", async () => {
+  const html = readText("tests/test-data/regular-article.html");
   const result = await parseFromHtml(
     html,
     "https://somewhere.com/path/to/article",
@@ -88,7 +90,7 @@ Deno.test("parseFromHtml - regular article", async () => {
   );
 });
 
-Deno.test("parseFromHtml - multi transforms", async () => {
+test("parseFromHtml - multi transforms", async () => {
   addTransformations([
     {
       patterns: [
@@ -120,7 +122,7 @@ Deno.test("parseFromHtml - multi transforms", async () => {
       },
     },
   ]);
-  const html = Deno.readTextFileSync("tests/test-data/vnn-article.html");
+  const html = readText("tests/test-data/vnn-article.html");
   const url = "https://need-transform.tld/path/to/article";
   const result = await parseFromHtml(html, url);
   assertEquals(result?.title, "Article title here");

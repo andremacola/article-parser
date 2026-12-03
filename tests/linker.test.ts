@@ -1,6 +1,8 @@
 // tests/linker.test.ts
 
-import { assertEquals } from "@std/assert";
+import { test } from "bun:test";
+import { readText } from "./helpers.ts";
+import { assertEquals } from "./assert.ts";
 import { isString } from "@pwshub/bellajs";
 import {
   absolutify as absolutifyUrl,
@@ -10,7 +12,7 @@ import {
   purify as purifyUrl,
 } from "../src/utils/linker.ts";
 
-Deno.test("isValidUrl - valid URLs", () => {
+test("isValidUrl - valid URLs", () => {
   assertEquals(isValidUrl("https://www.23hq.com"), true);
   assertEquals(isValidUrl("https://secure.actblue.com"), true);
   assertEquals(
@@ -22,16 +24,16 @@ Deno.test("isValidUrl - valid URLs", () => {
   assertEquals(isValidUrl("http://192.168.1.199:8081/example/page"), true);
 });
 
-Deno.test("isValidUrl - invalid URLs", () => {
+test("isValidUrl - invalid URLs", () => {
   assertEquals(isValidUrl("ftp://192.168.1.199:8081/example/page"), false);
   assertEquals(isValidUrl(""), false);
   assertEquals(isValidUrl(null as unknown as string), false);
   assertEquals(isValidUrl({ a: "x" } as unknown as string), false);
 });
 
-Deno.test("normalizeUrls - adds absolute URLs and target=_blank", () => {
+test("normalizeUrls - adds absolute URLs and target=_blank", () => {
   const bestUrl = "https://test-url.com/burritos-for-life";
-  const html = Deno.readTextFileSync("tests/test-data/regular-article.html");
+  const html = readText("tests/test-data/regular-article.html");
   const result = normalizeUrls(html, bestUrl);
   assertEquals(isString(result), true);
   assertEquals(
@@ -58,7 +60,7 @@ Deno.test("normalizeUrls - adds absolute URLs and target=_blank", () => {
   );
 });
 
-Deno.test("purifyUrl - various cases", () => {
+test("purifyUrl - various cases", () => {
   assertEquals(purifyUrl(""), null);
   assertEquals(purifyUrl({} as unknown as string), null);
   assertEquals(
@@ -95,7 +97,7 @@ Deno.test("purifyUrl - various cases", () => {
   );
 });
 
-Deno.test("absolutifyUrl - various cases", () => {
+test("absolutifyUrl - various cases", () => {
   assertEquals(absolutifyUrl("", ""), "");
   assertEquals(absolutifyUrl("", {} as unknown as string), "");
   assertEquals(
@@ -122,7 +124,7 @@ Deno.test("absolutifyUrl - various cases", () => {
   );
 });
 
-Deno.test("chooseBestUrl - actual case", () => {
+test("chooseBestUrl - actual case", () => {
   const title = "Google đã ra giá mua Fitbit";
   const urls = [
     "https://alpha.xyz/tin-tuc-kinh-doanh/-/view_content/content/2965950/google-da-ra-gia-mua-fitbit",

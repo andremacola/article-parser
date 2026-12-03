@@ -21,10 +21,10 @@ Make sure your code lints before opening a pull request.
 cd article-extractor
 
 # check coding convention issue
-deno lint
+bun run lint
 
 # auto fix coding convention issue
-deno lint --fix
+bunx biome lint --write .
 ```
 
 ## Testing
@@ -33,7 +33,7 @@ Be sure to run the unit test suite before opening a pull request. An example tes
 
 ```bash
 cd article-extractor
-deno test --allow-all
+bun test
 ```
 
 ## Clean commit histories

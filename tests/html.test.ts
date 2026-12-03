@@ -1,6 +1,8 @@
 // tests/html.test.ts
 
-import { assertEquals } from "@std/assert";
+import { test } from "bun:test";
+import { readText } from "./helpers.ts";
+import { assertEquals } from "./assert.ts";
 import { isString } from "@pwshub/bellajs";
 import { cleanify } from "../src/utils/html.ts";
 import {
@@ -15,8 +17,8 @@ const defaults = {
   allowedIframeDomains: defaultAllowedIframeDomains,
 };
 
-Deno.test("cleanify - removes unwanted elements/attributes", () => {
-  const html = Deno.readTextFileSync("tests/test-data/regular-article.html");
+test("cleanify - removes unwanted elements/attributes", () => {
+  const html = readText("tests/test-data/regular-article.html");
   assertEquals(
     html.includes("<address>4746 Kelly Drive, West Virginia</address>"),
     true,
