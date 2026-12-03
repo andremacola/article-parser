@@ -62,12 +62,19 @@ export const findTransformations = (links: string | string[]): Transformation[] 
   return tfms
 }
 
-export const execPreParser = (html: string, links: string | string[]): string => {
+const PROTECTED_TAGS = new Set(['HTML', 'HEAD', 'BODY'])
+
+export const execPreParser = (html: string, links: string | string[], unwantedElements: string[] = []): string => {
   const doc = new DOMParser().parseFromString(html, 'text/html')
   findTransformations(links)
     .map(tfm => tfm.pre)
     .filter(fn => isFunction(fn))
     .forEach(fn => (fn as (doc: Document) => Document)(doc as unknown as Document))
+  if (unwantedElements.length) {
+    for (const el of Array.from(doc.querySelectorAll(unwantedElements.join(',')))) {
+      if (!PROTECTED_TAGS.has((el as Element).tagName.toUpperCase())) (el as Element).remove()
+    }
+  }
   return Array.from(doc.childNodes)
     .map(it => (it as Element).outerHTML)
     .join('')

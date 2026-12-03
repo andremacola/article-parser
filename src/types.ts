@@ -90,6 +90,11 @@ export type ParserOptions = {
   allowedAttributes?: Record<string, string[]>
   /** Allowed domains for iframe src. Default: youtube, vimeo, etc. */
   allowedIframeDomains?: string[]
+  /**
+   * CSS selectors of elements to remove before Readability (ads, share bars).
+   * `html`, `head` and `body` are never removed.
+   */
+  unwantedElements?: string[]
   /** Options for finding the publication date. */
   date?: DateOptions
   /** @deprecated Use `date`. Still read when `date` is not set. */

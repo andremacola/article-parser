@@ -111,6 +111,7 @@ URL string or raw HTML content.
 | `allowedTags` | `string[]` | *(semantic/content tags)* | HTML tags to keep in output |
 | `allowedAttributes` | `Record<string, string[]>` | *(src, href, alt, etc.)* | Per-tag attributes to keep |
 | `allowedIframeDomains` | `string[]` | *(youtube, vimeo, etc.)* | Allowed domains for iframe src |
+| `unwantedElements` | `string[]` | `[]` | CSS selectors of elements to remove before Readability (ads, share bars, related posts). Runs after the `pre` transformations; `html`, `head` and `body` are never removed. Metadata (title, date, image) comes from the original HTML, so it is not affected |
 | `date` | `DateOptions` | `{}` | Options to find the publication date, see [Publication date](#publication-date) |
 | `metaData` | `object` | — | **Deprecated**, use `date`. Legacy `primarySelectors`, `secondarySelectors` and `dateLanguage` |
 

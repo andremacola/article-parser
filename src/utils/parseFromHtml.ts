@@ -93,7 +93,8 @@ export default async (
     contentLengthThreshold = 200,
     allowedTags = defaultAllowedTags,
     allowedAttributes = defaultAllowedAttributes,
-    allowedIframeDomains = defaultAllowedIframeDomains
+    allowedIframeDomains = defaultAllowedIframeDomains,
+    unwantedElements = []
   } = parserOptions
   const toIso = parserOptions.date?.fmtIso !== false
 
@@ -108,7 +109,7 @@ export default async (
   const bestUrl = chooseBestUrl(links, title)
 
   const normalizedHtml = normalizeUrls(inputHtml, bestUrl)
-  const preTransformedHtml = execPreParser(normalizedHtml, links)
+  const preTransformedHtml = execPreParser(normalizedHtml, links, unwantedElements)
   const readabilityExtracted = extractWithReadability(preTransformedHtml, bestUrl)
 
   if (!title) {
