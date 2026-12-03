@@ -2,48 +2,31 @@
 
 Extract main article, main image and meta data from URL.
 
-> **Fork note:** this fork uses [Bun](https://bun.sh) as runtime, package
-> manager and test runner. The package exports the TypeScript source
-> (`mod.ts`) directly, so it is meant to be consumed from Bun:
->
-> ```bash
-> bun add github:andremacola/article-parser#sds-prod
-> ```
+> **Fork note:** this is a fork of
+> [extractus/article-extractor](https://github.com/extractus/article-extractor)
+> that uses [Bun](https://bun.sh) as runtime, package manager and test runner,
+> [impit](https://github.com/apify/impit) as the default HTTP client, and adds
+> better publication date detection (pt-BR and en).
 
-[![JSR](https://jsr.io/badges/@extractus/article-extractor)](https://jsr.io/@extractus/article-extractor)
-[![npm version](https://badge.fury.io/js/@extractus%2Farticle-extractor.svg)](https://badge.fury.io/js/@extractus%2Farticle-extractor)
-![CI test](https://github.com/extractus/article-extractor/workflows/ci-test/badge.svg)
+![CI test](https://github.com/andremacola/article-parser/workflows/ci-test/badge.svg)
 
 ## Install
 
-### Deno
-
 ```bash
-deno add jsr:@extractus/article-extractor
+bun add github:andremacola/article-parser#sds-prod
 ```
 
-### Node.js / Bun
+Requirements:
 
-```bash
-pnpm add jsr:@extractus/article-extractor
-# or
-npx jsr add @extractus/article-extractor
-# or
-bunx jsr add @extractus/article-extractor
-```
-
-Alternatively, install from npm:
-
-```bash
-npm install @extractus/article-extractor
-# or
-bun add @extractus/article-extractor
-```
+- [Bun](https://bun.sh) >= 1.2. The package exports the TypeScript source
+  (`mod.ts`) directly, without a build step.
+- A platform supported by impit's native binary: macOS, Linux (glibc or
+  musl) and Windows, on x64 or arm64.
 
 ## Usage
 
 ```ts
-import { extract } from "jsr:@extractus/article-extractor";
+import { extract } from "@extractus/article-extractor";
 
 const data = await extract("https://example.com/article");
 console.log(data);
@@ -78,7 +61,7 @@ extract(input: string, parserOptions?: ParserOptions, fetcher?: Fetcher): Promis
 Example:
 
 ```ts
-import { extract } from "jsr:@extractus/article-extractor";
+import { extract } from "@extractus/article-extractor";
 
 try {
   const article = await extract("https://example.com/some-article");
@@ -199,7 +182,7 @@ extractFromHtml(html: string, url?: string, parserOptions?: ParserOptions): Prom
 Example:
 
 ```ts
-import { extractFromHtml } from "jsr:@extractus/article-extractor";
+import { extractFromHtml } from "@extractus/article-extractor";
 
 const res = await fetch(url);
 const html = await res.text();
@@ -247,7 +230,7 @@ interface Transformation {
 Example:
 
 ```ts
-import { addTransformations } from "jsr:@extractus/article-extractor";
+import { addTransformations } from "@extractus/article-extractor";
 
 addTransformations({
   patterns: [/([\w]+.)?domain\.tld\/*/],
@@ -275,7 +258,7 @@ To write better transformations, refer to [linkedom](https://github.com/WebRefle
 Add a single or multiple transformations. Transformations without `patterns` are ignored.
 
 ```ts
-import { addTransformations } from "jsr:@extractus/article-extractor";
+import { addTransformations } from "@extractus/article-extractor";
 
 addTransformations([
   {
@@ -295,7 +278,7 @@ addTransformations([
 Remove transformations matching the given patterns. Call without arguments to remove all.
 
 ```ts
-import { removeTransformations } from "jsr:@extractus/article-extractor";
+import { removeTransformations } from "@extractus/article-extractor";
 
 removeTransformations([
   /([\w]+.)?abc\.tld\/*/,
@@ -320,7 +303,7 @@ pre_one -> pre_three -> extraction -> post_two -> post_four
 Extracted HTML is sanitized using a built-in DOM tree walker. Disallowed tags are removed (not escaped), and disallowed attributes are stripped. Configure via `parserOptions`:
 
 ```ts
-import { extract } from "jsr:@extractus/article-extractor";
+import { extract } from "@extractus/article-extractor";
 
 // allow class attributes on <code> and <div>
 const article = await extract(url, {
