@@ -1,9 +1,9 @@
 // utils -> date -> locales -> en.ts
 
-import type { DateLocale } from "../types.ts";
+import type { DateLocale } from '../types.ts'
 
 export const en: DateLocale = {
-  code: "en",
+  code: 'en',
   months: {
     january: 1,
     jan: 1,
@@ -28,13 +28,13 @@ export const en: DateLocale = {
     november: 11,
     nov: 11,
     december: 12,
-    dec: 12,
+    dec: 12
   },
-  connectors: ["of"],
-  timeConnectors: ["at"],
-  ordinals: ["st", "nd", "rd", "th"],
+  connectors: ['of'],
+  timeConnectors: ['at'],
+  ordinals: ['st', 'nd', 'rd', 'th'],
   dayFirst: false,
-  timezone: "Z",
-  publishedLabels: ["published on", "published", "posted on", "posted"],
-  updatedLabels: ["last updated", "updated on", "updated", "modified"],
-};
+  timezone: 'Z',
+  publishedLabels: ['published on', 'published', 'posted on', 'posted'],
+  updatedLabels: ['last updated', 'updated on', 'updated', 'modified']
+}

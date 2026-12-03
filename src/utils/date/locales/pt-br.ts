@@ -1,9 +1,9 @@
 // utils -> date -> locales -> pt-br.ts
 
-import type { DateLocale } from "../types.ts";
+import type { DateLocale } from '../types.ts'
 
 export const ptBr: DateLocale = {
-  code: "pt-br",
+  code: 'pt-br',
   months: {
     janeiro: 1,
     jan: 1,
@@ -28,29 +28,29 @@ export const ptBr: DateLocale = {
     novembro: 11,
     nov: 11,
     dezembro: 12,
-    dez: 12,
+    dez: 12
   },
-  connectors: ["de"],
-  timeConnectors: ["as"],
-  ordinals: ["º", "°", "o"],
+  connectors: ['de'],
+  timeConnectors: ['as'],
+  ordinals: ['º', '°', 'o'],
   dayFirst: true,
-  timezone: "-03:00",
+  timezone: '-03:00',
   publishedLabels: [
-    "publicado em",
-    "publicada em",
-    "publicado",
-    "publicada",
-    "postado em",
-    "postada em",
-    "data de publicacao",
+    'publicado em',
+    'publicada em',
+    'publicado',
+    'publicada',
+    'postado em',
+    'postada em',
+    'data de publicacao'
   ],
   updatedLabels: [
-    "atualizado em",
-    "atualizada em",
-    "atualizado",
-    "atualizada",
-    "atualizacao",
-    "modificado em",
-    "editado em",
-  ],
-};
+    'atualizado em',
+    'atualizada em',
+    'atualizado',
+    'atualizada',
+    'atualizacao',
+    'modificado em',
+    'editado em'
+  ]
+}

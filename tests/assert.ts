@@ -2,26 +2,26 @@
 // Thin wrappers over bun:test `expect`, keeping the assertion names used by
 // the upstream test suite so future upstream test changes merge cleanly.
 
-import { expect } from "bun:test";
+import { expect } from 'bun:test'
 
 export const assertEquals = (actual: unknown, expected: unknown): void => {
-  expect(actual).toStrictEqual(expected);
-};
+  expect(actual).toStrictEqual(expected)
+}
 
 export const assertRejects = async (
   fn: () => Promise<unknown>,
   // deno-style signature: (fn, ErrorClass?, msgIncludes?)
   ErrorClass: new (...args: never[]) => Error = Error,
-  msgIncludes?: string,
+  msgIncludes?: string
 ): Promise<void> => {
-  let error: unknown;
+  let error: unknown
   try {
-    await fn();
+    await fn()
   } catch (err) {
-    error = err;
+    error = err
   }
-  expect(error).toBeInstanceOf(ErrorClass);
+  expect(error).toBeInstanceOf(ErrorClass)
   if (msgIncludes) {
-    expect((error as Error).message).toContain(msgIncludes);
+    expect((error as Error).message).toContain(msgIncludes)
   }
-};
+}

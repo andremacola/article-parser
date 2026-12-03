@@ -1,47 +1,45 @@
 // utils -> similarity.ts
 
-import { compareTwoStrings, isArray, isString } from "@pwshub/bellajs";
+import { compareTwoStrings, isArray, isString } from '@pwshub/bellajs'
 
 type MatchResult = {
-  target: string;
-  rating: number;
-};
+  target: string
+  rating: number
+}
 
 type BestMatchResult = {
-  ratings: MatchResult[];
-  bestMatch: MatchResult;
-  bestMatchIndex: number;
-};
+  ratings: MatchResult[]
+  bestMatch: MatchResult
+  bestMatchIndex: number
+}
 
 const areArgsValid = (mainString: unknown, targetStrings: unknown): boolean => {
-  return isString(mainString) && isArray(targetStrings) &&
+  return (
+    isString(mainString) &&
+    isArray(targetStrings) &&
     (targetStrings as unknown[]).length > 0 &&
-    (targetStrings as string[]).every((s) => isString(s));
-};
+    (targetStrings as string[]).every(s => isString(s))
+  )
+}
 
-export const findBestMatch = (
-  mainString: string,
-  targetStrings: string[],
-): BestMatchResult => {
+export const findBestMatch = (mainString: string, targetStrings: string[]): BestMatchResult => {
   if (!areArgsValid(mainString, targetStrings)) {
-    throw new Error(
-      "Bad arguments: First argument should be a string, second should be an array of strings",
-    );
+    throw new Error('Bad arguments: First argument should be a string, second should be an array of strings')
   }
 
-  const ratings: MatchResult[] = [];
-  let bestMatchIndex = 0;
+  const ratings: MatchResult[] = []
+  let bestMatchIndex = 0
 
   for (let i = 0; i < targetStrings.length; i++) {
-    const currentTargetString = targetStrings[i];
-    const currentRating = compareTwoStrings(mainString, currentTargetString);
-    ratings.push({ target: currentTargetString, rating: currentRating });
+    const currentTargetString = targetStrings[i]
+    const currentRating = compareTwoStrings(mainString, currentTargetString)
+    ratings.push({ target: currentTargetString, rating: currentRating })
     if (currentRating > ratings[bestMatchIndex].rating) {
-      bestMatchIndex = i;
+      bestMatchIndex = i
     }
   }
 
-  const bestMatch = ratings[bestMatchIndex];
+  const bestMatch = ratings[bestMatchIndex]
 
-  return { ratings, bestMatch, bestMatchIndex };
-};
+  return { ratings, bestMatch, bestMatchIndex }
+}

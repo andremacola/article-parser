@@ -1,12 +1,12 @@
 // main.ts
 
-import retrieve from "./utils/retrieve.ts";
-import { defaultFetcher } from "./utils/fetcher.ts";
-import parseFromHtml from "./utils/parseFromHtml.ts";
-import { getCharset, isHTML } from "./utils/html.ts";
-import { isValid as isValidUrl } from "./utils/linker.ts";
+import retrieve from './utils/retrieve.ts'
+import { defaultFetcher } from './utils/fetcher.ts'
+import parseFromHtml from './utils/parseFromHtml.ts'
+import { getCharset, isHTML } from './utils/html.ts'
+import { isValid as isValidUrl } from './utils/linker.ts'
 
-import type { ArticleData, Fetcher, ParserOptions } from "./types.ts";
+import type { ArticleData, Fetcher, ParserOptions } from './types.ts'
 
 /**
  * Load and extract article data from a URL or HTML string.
@@ -20,32 +20,28 @@ import type { ArticleData, Fetcher, ParserOptions } from "./types.ts";
 export const extract = async (
   input: string,
   parserOptions: ParserOptions = {},
-  fetcher: Fetcher = defaultFetcher,
+  fetcher: Fetcher = defaultFetcher
 ): Promise<ArticleData | null> => {
-  const inputType = isValidUrl(input)
-    ? "url"
-    : isHTML(input)
-    ? "html"
-    : "other";
+  const inputType = isValidUrl(input) ? 'url' : isHTML(input) ? 'html' : 'other'
 
-  if (inputType === "other") {
-    throw new Error("Input must be a URL or raw HTML");
+  if (inputType === 'other') {
+    throw new Error('Input must be a URL or raw HTML')
   }
 
-  if (inputType === "html") {
-    return parseFromHtml(input, "", parserOptions);
+  if (inputType === 'html') {
+    return parseFromHtml(input, '', parserOptions)
   }
 
-  const buffer = await retrieve(input, fetcher);
-  const text = buffer ? new TextDecoder().decode(buffer).trim() : "";
+  const buffer = await retrieve(input, fetcher)
+  const text = buffer ? new TextDecoder().decode(buffer).trim() : ''
   if (!text) {
-    return null;
+    return null
   }
-  const charset = getCharset(text);
-  const decoder = new TextDecoder(charset);
-  const html = decoder.decode(buffer);
-  return parseFromHtml(html, input, parserOptions);
-};
+  const charset = getCharset(text)
+  const decoder = new TextDecoder(charset)
+  const html = decoder.decode(buffer)
+  return parseFromHtml(html, input, parserOptions)
+}
 
 /**
  * Extract article data from an HTML string directly.
@@ -59,25 +55,25 @@ export const extract = async (
 export const extractFromHtml = async (
   html: string,
   url?: string,
-  parserOptions: ParserOptions = {},
+  parserOptions: ParserOptions = {}
 ): Promise<ArticleData | null> => {
-  return parseFromHtml(html, url || "", parserOptions);
-};
+  return parseFromHtml(html, url || '', parserOptions)
+}
 
 export {
   addTransformations,
-  removeTransformations,
-} from "./utils/transformation.ts";
+  removeTransformations
+} from './utils/transformation.ts'
 
 export {
   defaultPrimarySelectors,
-  defaultSecondarySelectors,
-} from "./utils/date/index.ts";
+  defaultSecondarySelectors
+} from './utils/date/index.ts'
 
 export {
   createFetcher,
-  defaultFetcherOptions,
-} from "./utils/fetcher.ts";
-export type { FetcherOptions } from "./utils/fetcher.ts";
+  defaultFetcherOptions
+} from './utils/fetcher.ts'
+export type { FetcherOptions } from './utils/fetcher.ts'
 
-export * from "./types.ts";
+export * from './types.ts'

@@ -6,8 +6,8 @@ export {
   defaultSecondarySelectors,
   extract,
   extractFromHtml,
-  removeTransformations,
-} from "./src/main.ts";
+  removeTransformations
+} from './src/main.ts'
 export type {
   ArticleData,
   DateOptions,
@@ -16,5 +16,5 @@ export type {
   FetchResponse,
   ParserOptions,
   PublishedSource,
-  Transformation,
-} from "./src/main.ts";
+  Transformation
+} from './src/main.ts'
