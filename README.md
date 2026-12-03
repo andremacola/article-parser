@@ -140,37 +140,35 @@ const article = await extract(url, {
 
 ##### `fetcher` *optional*
 
-A custom fetch function with the signature `(url: string) => Promise<Response>`.
-Use this to customize HTTP behavior: proxy, headers, TLS, authentication, timeouts, etc.
+A function with the signature `(url: string) => Promise<FetchResponse>`, where
+`FetchResponse` only needs `status` and `arrayBuffer()` (a Fetch API
+`Response` matches it).
 
-Defaults to `globalThis.fetch`.
+Defaults to a shared [impit](https://github.com/apify/impit) instance that
+impersonates Chrome (TLS and HTTP/2 fingerprints, browser headers), so fewer
+sites block the request. Default options: `{ browser: "chrome", timeout: 30000 }`.
 
-**Deno** (with proxy):
+**Custom impit options** with `createFetcher()`: proxy, other browser, timeout,
+headers, etc. Create the fetcher once and reuse it: it keeps a connection pool.
 
 ```ts
-import { extract } from "@extractus/article-extractor";
+import { createFetcher, extract } from "@extractus/article-extractor";
 
-const client = Deno.createHttpClient({
-  proxy: { url: "http://proxy.example.com:8080" },
+const fetcher = createFetcher({
+  browser: "firefox",
+  proxyUrl: "http://proxy.example.com:8080",
+  timeout: 20000,
+  headers: { "accept-language": "pt-BR,pt;q=0.9" },
 });
-const myFetcher = (url: string) => fetch(url, { client });
 
-const result = await extract("https://example.com/some-article", {}, myFetcher);
+const result = await extract("https://example.com/some-article", {}, fetcher);
 ```
 
-**Node.js** (with proxy via undici):
+`createFetcher()` accepts all [impit options](https://github.com/apify/impit)
+(`browser`, `proxyUrl`, `timeout`, `headers`, `ignoreTlsErrors`,
+`followRedirects`, `maxRedirects`, `cookieJar`, ...).
 
-```ts
-import { extract } from "@extractus/article-extractor";
-import { fetch, ProxyAgent } from "undici";
-
-const dispatcher = new ProxyAgent("http://proxy.example.com:8080");
-const myFetcher = (url: string) => fetch(url, { dispatcher });
-
-const result = await extract("https://example.com/some-article", {}, myFetcher);
-```
-
-**Bun** (with proxy):
+**Other HTTP clients**, e.g. Bun's native `fetch`:
 
 ```ts
 import { extract } from "@extractus/article-extractor";
@@ -178,35 +176,12 @@ import { extract } from "@extractus/article-extractor";
 const myFetcher = (url: string) =>
   fetch(url, {
     proxy: "http://proxy.example.com:8080",
-  });
-
-const result = await extract("https://example.com/some-article", {}, myFetcher);
-```
-
-**Custom headers**:
-
-```ts
-const myFetcher = (url: string) =>
-  fetch(url, {
-    headers: {
-      "user-agent": "MyBot/1.0",
-      authorization: "Bearer token123",
-    },
-  });
-
-const result = await extract("https://example.com/some-article", {}, myFetcher);
-```
-
-**Request timeout**:
-
-```ts
-const myFetcher = (url: string) =>
-  fetch(url, {
     signal: AbortSignal.timeout(5000),
   });
 
 const result = await extract("https://example.com/some-article", {}, myFetcher);
 ```
+
 ---
 
 ### `extractFromHtml()`

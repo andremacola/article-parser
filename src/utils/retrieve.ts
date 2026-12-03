@@ -1,8 +1,10 @@
 // utils -> retrieve.ts
 
+import type { Fetcher } from "../types.ts";
+
 export default async (
   url: string,
-  fetcher: (url: string) => Promise<Response>,
+  fetcher: Fetcher,
 ): Promise<ArrayBuffer> => {
   const res = await fetcher(url);
 

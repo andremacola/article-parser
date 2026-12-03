@@ -1,5 +1,7 @@
 export {
   addTransformations,
+  createFetcher,
+  defaultFetcherOptions,
   defaultPrimarySelectors,
   defaultSecondarySelectors,
   extract,
@@ -10,6 +12,8 @@ export type {
   ArticleData,
   DateOptions,
   Fetcher,
+  FetcherOptions,
+  FetchResponse,
   ParserOptions,
   PublishedSource,
   Transformation,

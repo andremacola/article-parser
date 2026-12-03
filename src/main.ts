@@ -1,6 +1,7 @@
 // main.ts
 
 import retrieve from "./utils/retrieve.ts";
+import { defaultFetcher } from "./utils/fetcher.ts";
 import parseFromHtml from "./utils/parseFromHtml.ts";
 import { getCharset, isHTML } from "./utils/html.ts";
 import { isValid as isValidUrl } from "./utils/linker.ts";
@@ -12,13 +13,14 @@ import type { ArticleData, Fetcher, ParserOptions } from "./types.ts";
  *
  * @param input - URL or HTML string to extract from
  * @param parserOptions - Options for parsing
- * @param fetcher - Custom fetch function. Defaults to globalThis.fetch.
+ * @param fetcher - Custom fetch function. Defaults to a shared impit
+ *   instance that impersonates Chrome (see `createFetcher`).
  * @returns Extracted article data or null
  */
 export const extract = async (
   input: string,
   parserOptions: ParserOptions = {},
-  fetcher: Fetcher = globalThis.fetch,
+  fetcher: Fetcher = defaultFetcher,
 ): Promise<ArticleData | null> => {
   const inputType = isValidUrl(input)
     ? "url"
@@ -71,5 +73,11 @@ export {
   defaultPrimarySelectors,
   defaultSecondarySelectors,
 } from "./utils/date/index.ts";
+
+export {
+  createFetcher,
+  defaultFetcherOptions,
+} from "./utils/fetcher.ts";
+export type { FetcherOptions } from "./utils/fetcher.ts";
 
 export * from "./types.ts";

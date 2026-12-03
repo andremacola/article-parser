@@ -2,8 +2,17 @@
 
 import type { FoundDateSource } from "./utils/date/types.ts";
 
+/**
+ * Minimal response used by the extractor. A Fetch API `Response` and an
+ * impit response both match it.
+ */
+export type FetchResponse = {
+  status: number;
+  arrayBuffer(): Promise<ArrayBuffer>;
+};
+
 /** Custom fetch function signature. */
-export type Fetcher = (url: string) => Promise<Response>;
+export type Fetcher = (url: string) => Promise<FetchResponse>;
 
 /** Per-site HTML pre/post processing transformation. */
 export type Transformation = {
