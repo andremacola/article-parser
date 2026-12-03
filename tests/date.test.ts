@@ -6,6 +6,7 @@ import {
   extractDates,
   getLocale,
   parseDate,
+  pickPublishedDate,
   ptBr,
   toIsoString,
 } from "../src/utils/date/index.ts";
@@ -119,6 +120,31 @@ describe("extractDates", () => {
     const dates = extractDates("2025-07-13T10:30:00Z", ptBr, { now });
     expect(dates).toHaveLength(1);
     expect(dates[0].parts.hour).toBe(10);
+  });
+});
+
+describe("pickPublishedDate", () => {
+  const pick = (text: string): string | null => {
+    const parts = pickPublishedDate(text, ptBr, { now });
+    return parts ? toIsoString(parts, "-03:00") : null;
+  };
+
+  test.each([
+    [
+      "Publicado em 13/07/2025 às 10h30 | Atualizado em 14/07/2025 às 08h",
+      "2025-07-13T10:30:00-03:00",
+    ],
+    [
+      "Atualizado em 14/07/2025 - Publicado em 13/07/2025",
+      "2025-07-13T00:00:00-03:00",
+    ],
+    ["Atualizado em: 14/07/2025 | 13/07/2025", "2025-07-13T00:00:00-03:00"],
+    ["Atualizado em 14/07/2025", "2025-07-14T00:00:00-03:00"],
+    ["Published on July 13, 2025. Updated July 14, 2025", "2025-07-13T00:00:00-03:00"],
+    ["Last updated July 14, 2025 / July 13, 2025", "2025-07-13T00:00:00-03:00"],
+    ["sem data", null],
+  ])("%s", (text, expected) => {
+    expect(pick(text)).toBe(expected);
   });
 });
 

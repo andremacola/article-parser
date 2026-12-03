@@ -244,3 +244,45 @@ export const parseDate = (
   locale: DateLocale,
   options: ParseDateOptions = {},
 ): DateParts | null => extractDates(text, locale, options)[0]?.parts ?? null;
+
+const PUBLISHED_LABEL = new RegExp(
+  `(?:${alternation(allLocales.flatMap((l) => l.publishedLabels))})\\W*$`,
+);
+const UPDATED_LABEL = new RegExp(
+  `(?:${alternation(allLocales.flatMap((l) => l.updatedLabels))})\\W*$`,
+);
+
+/**
+ * Pick the publication date in a text that may hold several dates.
+ *
+ * Rules, in order:
+ * 1. A date right after a "published" label ("Publicado em 13/07/2025").
+ * 2. The first date that is not right after an "updated" label.
+ * 3. The first date (an update date is better than no date).
+ */
+export const pickPublishedDate = (
+  text: string,
+  locale: DateLocale,
+  options: ParseDateOptions = {},
+): DateParts | null => {
+  const input = normalizeText(text);
+  const matches = extractDates(input, locale, options);
+  if (!matches.length) return null;
+
+  let prevEnd = 0;
+  const labeled = matches.map((match) => {
+    const before = input.slice(prevEnd, match.index);
+    prevEnd = match.index + match.text.length;
+    return {
+      parts: match.parts,
+      published: PUBLISHED_LABEL.test(before),
+      updated: UPDATED_LABEL.test(before),
+    };
+  });
+
+  return (
+    labeled.find((x) => x.published)?.parts ??
+      labeled.find((x) => !x.updated)?.parts ??
+      labeled[0].parts
+  );
+};

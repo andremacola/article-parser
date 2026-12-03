@@ -1,8 +1,22 @@
 // utils -> date -> index.ts
 
+export {
+  dateFromUrl,
+  defaultPrimarySelectors,
+  defaultSecondarySelectors,
+  findDate,
+  findDateParts,
+  resolveLocale,
+} from "./find.ts";
+export type { FindDateOptions } from "./find.ts";
 export { toIsoString } from "./format.ts";
 export { allLocales, en, getLocale, ptBr } from "./locales/index.ts";
-export { extractDates, normalizeText, parseDate } from "./parse.ts";
+export {
+  extractDates,
+  normalizeText,
+  parseDate,
+  pickPublishedDate,
+} from "./parse.ts";
 export type {
   DateLocale,
   DateMatch,

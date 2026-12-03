@@ -2,7 +2,7 @@
 
 import { DOMParser } from "linkedom";
 import extractLdSchema from "./extractLdSchema.ts";
-import findDate from "./findDate.ts";
+import { findDate } from "./date/index.ts";
 
 /**
  * Find the content of the meta tag that best matches `attrs`.
@@ -156,7 +156,9 @@ export default (html: string, inputUrl = ""): Record<string, string> => {
   }
 
   if (!metadata.published) {
-    metadata.published = findDate(doc as unknown as Document) || "";
+    metadata.published = findDate(doc as unknown as Document, {
+      url: metadata.url,
+    });
   }
 
   return metadata;
