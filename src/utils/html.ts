@@ -48,6 +48,10 @@ export const cleanify = (inputHtml: string, options: SanitizeOptions): string =>
   const doc = new DOMParser().parseFromString(inputHtml, 'text/html')
 
   const sanitize = (node: ChildNode) => {
+    if (node.nodeType === 8) {
+      node.parentNode?.removeChild(node)
+      return
+    }
     if (node.nodeType !== 1) return
     const el = node as Element
     const tag = el.tagName.toLowerCase()
@@ -100,7 +104,8 @@ export const cleanify = (inputHtml: string, options: SanitizeOptions): string =>
     sanitize(child)
   }
 
-  return cleanWhitespace(doc.documentElement.innerHTML)
+  // linkedom writes a non-breaking space as &#160;; sanitize-html in v8 kept the character.
+  return cleanWhitespace(doc.documentElement.innerHTML).replace(/&#160;/g, '\u00a0')
 }
 
 export const countImages = (html: string): number => {

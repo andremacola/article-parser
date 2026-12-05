@@ -10,18 +10,17 @@ import type { FindDateOptions } from './date/index.ts'
  * Attributes are checked in priority order (first wins). When several meta
  * tags share the same attribute, the last one in the document wins.
  */
+// property/name: the last tag wins, as in v8. itemprop: the first wins, because later ones
+// belong to embedded items (e.g. the datePublished of a VideoObject inside the article).
 function getMetaContentByPriority(nodes: Element[], attrs: string[]): string {
   for (const attr of attrs) {
     let content = ''
     for (const node of nodes) {
       const value = node.getAttribute('content')
       if (!value) continue
-      const names = [node.getAttribute('property'), node.getAttribute('itemprop'), node.getAttribute('name')].map(x =>
-        x?.toLowerCase()
-      )
-      if (names.includes(attr)) {
-        content = value
-      }
+      const named = [node.getAttribute('property'), node.getAttribute('name')].some(x => x?.toLowerCase() === attr)
+      if (named) content = value
+      else if (!content && node.getAttribute('itemprop')?.toLowerCase() === attr) content = value
     }
     if (content) return content
   }

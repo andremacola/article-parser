@@ -34,3 +34,9 @@ test('cleanify - keeps the text of disallowed tags and drops non-text tags', () 
   })
   assertEquals(result, 'Primeiro marcado.<img src="a.jpg"> Segundo forte')
 })
+
+test('cleanify - drops HTML comments and keeps nbsp as a character', () => {
+  const html = '<div><p>do<!-- --> <!-- -->Metrópoles</p><p>Uric Off – 040626</p></div>'
+  const result = cleanify(html, { allowedTags: ['p'], allowedAttributes: {}, allowedIframeDomains: [] })
+  assertEquals(result, '<p>do Metrópoles</p><p>Uric Off – 040626</p>')
+})

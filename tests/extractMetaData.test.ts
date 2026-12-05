@@ -141,3 +141,13 @@ test('extractMetaData - falls back to input url when no url meta', () => {
 </head><body></body></html>`
   assertEquals(extractMetaData(withMeta, 'https://example.com/input').url, 'https://example.com/og')
 })
+
+test('extractMetaData - the first published meta wins over the ones of embedded videos', () => {
+  const html = `<html><head>
+    <meta itemprop="datePublished" content="2026-12-05T02:00:01.229-03:00">
+    </head><body>
+    <div itemscope itemtype="https://schema.org/VideoObject">
+      <meta itemprop="datePublished" content="2026-11-30T13:05:35.018Z">
+    </div></body></html>`
+  assertEquals(extractMetaData(html).published, '2026-12-05T02:00:01.229-03:00')
+})
